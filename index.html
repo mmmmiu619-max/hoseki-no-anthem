@@ -141,6 +141,12 @@
   @keyframes crackIn{to{stroke-dashoffset:0}}
   #brooch.broken{animation:broochFade 1.4s ease forwards .8s}
   @keyframes broochFade{to{opacity:0;transform:translateY(10px) scale(.96)}}
+  #sepiaVeil{position:fixed;inset:0;z-index:95;pointer-events:none;opacity:0;transition:opacity 2.4s ease;background:rgba(122,74,22,.16);backdrop-filter:sepia(.65) brightness(.94);-webkit-backdrop-filter:sepia(.65) brightness(.94)}
+  #sepiaVeil.on{opacity:1}
+  #dustVeil{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:96;pointer-events:none;opacity:0;transition:opacity 2.4s ease}
+  #dustVeil.on{opacity:.55}
+  #veilSpacer{display:none}
+  #veilSpacer.open{display:block;height:130vh}
   #hiddenPage{max-width:760px;margin:0 auto;padding:10px 22px 110px;display:none}
   #hiddenPage.open{display:block;animation:fadeUp 1.6s ease}
   @keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
@@ -218,6 +224,8 @@
 
 <div id="musicBar"><span class="mbTitle">♪ resonance</span><button id="mbPlay" type="button">▶ 再生</button><button id="mbStop" type="button">■ 停止</button></div>
 <canvas id="waveBar"></canvas>
+<div id="sepiaVeil"></div>
+<img id="dustVeil" src="apng_dust_down.png" alt="">
 
 <main id="main">
   <!-- MENU BAR -->
@@ -454,6 +462,8 @@
     </button>
   </div>
 
+  <div id="veilSpacer"></div>
+
   <div id="hiddenPage">
     <h2><span class="en">EPILOGUE</span>結末</h2>
     <div class="rule"></div>
@@ -642,8 +652,10 @@
     brooch.classList.add('breaking');
     setTimeout(function(){
       brooch.classList.add('broken');
+      document.getElementById('sepiaVeil').classList.add('on');
+      document.getElementById('dustVeil').classList.add('on');
+      document.getElementById('veilSpacer').classList.add('open');
       hiddenPage.classList.add('open');
-      setTimeout(function(){ hiddenPage.scrollIntoView({behavior:'smooth', block:'start'}); }, 500);
     }, 750);
   });
 </script>
