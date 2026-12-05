@@ -32,6 +32,8 @@
   @keyframes gemPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
   #connect{margin-top:34px;color:#8a8a99;font-family:Georgia,serif;letter-spacing:.55em;text-indent:.55em;font-size:15px;opacity:0;transition:opacity 1.4s ease;cursor:default;user-select:none}
   #connect.show{opacity:1;cursor:pointer}
+  #soundNote{margin-top:16px;color:#8a8a99;font-size:11px;letter-spacing:.34em;text-indent:.34em;opacity:0;transition:opacity 1.4s ease .3s;user-select:none}
+  #connect.show ~ #soundNote{opacity:.9}
   #connect.show:hover{color:#c9c9d6}
   #introLogo{position:absolute;top:0;left:0;right:0;text-align:center;padding:0 10px;transform:translateY(-110%);transition:transform 1.6s cubic-bezier(.22,.9,.3,1)}
   #introLogo.drop{transform:translateY(16vh)}
@@ -114,11 +116,7 @@
   footer{text-align:center;color:var(--muted);font-size:12px;letter-spacing:.2em;padding:70px 20px 30px}
 
   /* ---------- MENU BAR ---------- */
-  #musicBar{position:fixed;top:0;left:0;right:0;z-index:120;height:36px;display:flex;align-items:center;gap:14px;padding:0 16px;background:rgba(8,8,16,.92);border-bottom:1px solid rgba(240,200,120,.35);font-size:12.5px;letter-spacing:.14em;color:#e8e2d2}
-  #musicBar .mbTitle{font-family:Georgia,serif;letter-spacing:.22em;color:var(--amber-soft)}
-  #musicBar button{background:transparent;border:1px solid rgba(240,200,120,.5);color:#e8e2d2;font-size:12px;letter-spacing:.12em;padding:3px 12px;border-radius:20px;cursor:pointer;font-family:inherit}
-  #musicBar button:hover{background:rgba(240,200,120,.15)}
-  #menuBar{position:fixed;top:36px;left:0;right:0;z-index:130;display:flex;align-items:center;gap:26px;padding:13px 26px;background:rgba(8,8,16,.82);backdrop-filter:blur(8px);border-bottom:1px solid rgba(240,200,120,.25);transform:translateX(-102%);opacity:0;transition:transform .8s cubic-bezier(.22,.9,.3,1),opacity .8s ease}
+  #menuBar{position:fixed;top:0;left:0;right:0;z-index:130;display:flex;align-items:center;gap:26px;padding:13px 26px;background:rgba(8,8,16,.82);backdrop-filter:blur(8px);border-bottom:1px solid rgba(240,200,120,.25);transform:translateX(-102%);opacity:0;transition:transform .8s cubic-bezier(.22,.9,.3,1),opacity .8s ease}
   #menuBar.visible{transform:translateX(0);opacity:1}
   #menuBar .miniLogo{font-family:"Zen Old Mincho",serif;font-size:15px;letter-spacing:.24em;color:var(--ink);white-space:nowrap}
   #menuBar .menuItems{display:flex;gap:30px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
@@ -265,10 +263,10 @@
       </div>
     </div>
     <div id="connect">connect</div>
+    <div id="soundNote">音が出ます</div>
   </div>
 </div>
 
-<div id="musicBar"><span class="mbTitle">♪ resonance</span><button id="mbPlay" type="button">▶ 再生</button><button id="mbStop" type="button">■ 停止</button></div>
 <canvas id="waveBar"></canvas>
 <div id="sepiaVeil"></div>
 <img id="dustVeil" src="apng_dust_down.png" alt="">
