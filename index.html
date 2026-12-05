@@ -185,6 +185,12 @@
   .shopPrice{font-size:19px;color:var(--amber-soft);margin-top:14px;letter-spacing:.06em}
   .dlBtn{display:inline-block;margin-top:14px;padding:10px 22px;border:1px solid var(--amber);color:var(--amber-soft);text-decoration:none;letter-spacing:.12em;font-size:14px}
   @media(max-width:560px){.shopItem{flex-direction:column;align-items:center;text-align:center}.shopCover{width:170px}}
+
+  /* ---------- WAVEFORM ---------- */
+  .waveWall{position:fixed;top:50%;transform:translateY(-50%);width:min(120px,20vw);height:56vh;z-index:90;pointer-events:none;opacity:0;transition:opacity .7s ease}
+  #waveL{left:0}
+  #waveR{right:0}
+  .waveWall.on{opacity:.9}
 </style>
 </head>
 <body class="locked">
@@ -213,6 +219,8 @@
 </div>
 
 <div id="musicBar"><span class="mbTitle">♪ resonance</span><button id="mbPlay" type="button">▶ 再生</button><button id="mbStop" type="button">■ 停止</button></div>
+<canvas id="waveL" class="waveWall"></canvas>
+<canvas id="waveR" class="waveWall"></canvas>
 
 <main id="main">
   <!-- MENU BAR -->
@@ -538,6 +546,77 @@
     bgmStopped = true;
     if(bgm){ bgm.pause(); bgm.currentTime = 0; }
   }); }
+
+  // 音響波形：再生中だけ左右の壁に表示
+  var waveCtx = null, waveAnalyser = null, waveRAF = null;
+  var waveData = new Uint8Array(2048);
+  function waveSetup(){
+    if(waveAnalyser || !bgm){ return; }
+    try{
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if(!AC){ return; }
+      waveCtx = new AC();
+      var src = waveCtx.createMediaElementSource(bgm);
+      waveAnalyser = waveCtx.createAnalyser();
+      waveAnalyser.fftSize = 2048;
+      src.connect(waveAnalyser);
+      waveAnalyser.connect(waveCtx.destination);
+    }catch(e){ waveAnalyser = null; }
+  }
+  function waveSize(cv){
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var w = Math.round(cv.clientWidth * dpr), h = Math.round(cv.clientHeight * dpr);
+    if(cv.width !== w || cv.height !== h){ cv.width = w; cv.height = h; }
+  }
+  function waveDrawOne(cv, mirror){
+    var c = cv.getContext('2d');
+    var W = cv.width, H = cv.height;
+    c.clearRect(0, 0, W, H);
+    c.beginPath();
+    var n = waveData.length;
+    for(var i = 0; i < n; i += 4){
+      var v = (waveData[i] - 128) / 128;
+      var x = W / 2 + v * W * 0.44;
+      if(mirror){ x = W - x; }
+      var y = (i / n) * H;
+      if(i === 0){ c.moveTo(x, y); } else { c.lineTo(x, y); }
+    }
+    c.strokeStyle = 'rgba(240,200,120,.85)';
+    c.lineWidth = Math.max(1.2, W / 90);
+    c.shadowColor = 'rgba(240,180,90,.8)';
+    c.shadowBlur = 7;
+    c.stroke();
+  }
+  function waveLoop(){
+    if(!waveAnalyser){ return; }
+    waveAnalyser.getByteTimeDomainData(waveData);
+    var L = document.getElementById('waveL'), R = document.getElementById('waveR');
+    if(L){ waveSize(L); waveDrawOne(L, true); }
+    if(R){ waveSize(R); waveDrawOne(R, false); }
+    waveRAF = requestAnimationFrame(waveLoop);
+  }
+  function waveShow(){
+    waveSetup();
+    if(waveCtx && waveCtx.state === 'suspended'){ waveCtx.resume(); }
+    var L = document.getElementById('waveL'), R = document.getElementById('waveR');
+    if(L){ L.classList.add('on'); }
+    if(R){ R.classList.add('on'); }
+    if(waveAnalyser && !waveRAF){ waveLoop(); }
+  }
+  function waveHide(){
+    var L = document.getElementById('waveL'), R = document.getElementById('waveR');
+    if(L){ L.classList.remove('on'); }
+    if(R){ R.classList.remove('on'); }
+    if(waveRAF){ cancelAnimationFrame(waveRAF); waveRAF = null; }
+  }
+  if(bgm){
+    bgm.addEventListener('play', waveShow);
+    bgm.addEventListener('pause', waveHide);
+    bgm.addEventListener('ended', waveHide);
+  }
+  document.addEventListener('pointerdown', function(){
+    if(waveCtx && waveCtx.state === 'suspended' && bgm && !bgm.paused){ waveCtx.resume(); }
+  });
 
   // キャラカードの波紋（細い円の重なり）
   document.querySelectorAll('.card').forEach(function(card){
