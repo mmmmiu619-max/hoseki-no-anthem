@@ -109,7 +109,11 @@
   footer{text-align:center;color:var(--muted);font-size:12px;letter-spacing:.2em;padding:70px 20px 30px}
 
   /* ---------- MENU BAR ---------- */
-  #menuBar{position:fixed;top:0;left:0;right:0;z-index:90;display:flex;align-items:center;gap:26px;padding:13px 26px;background:rgba(8,8,16,.82);backdrop-filter:blur(8px);border-bottom:1px solid rgba(240,200,120,.25);transform:translateX(-102%);opacity:0;transition:transform .8s cubic-bezier(.22,.9,.3,1),opacity .8s ease}
+  #musicBar{position:fixed;top:0;left:0;right:0;z-index:120;height:36px;display:flex;align-items:center;gap:14px;padding:0 16px;background:rgba(8,8,16,.92);border-bottom:1px solid rgba(240,200,120,.35);font-size:12.5px;letter-spacing:.14em;color:#e8e2d2}
+  #musicBar .mbTitle{font-family:Georgia,serif;letter-spacing:.22em;color:var(--amber-soft)}
+  #musicBar button{background:transparent;border:1px solid rgba(240,200,120,.5);color:#e8e2d2;font-size:12px;letter-spacing:.12em;padding:3px 12px;border-radius:20px;cursor:pointer;font-family:inherit}
+  #musicBar button:hover{background:rgba(240,200,120,.15)}
+  #menuBar{position:fixed;top:36px;left:0;right:0;z-index:90;display:flex;align-items:center;gap:26px;padding:13px 26px;background:rgba(8,8,16,.82);backdrop-filter:blur(8px);border-bottom:1px solid rgba(240,200,120,.25);transform:translateX(-102%);opacity:0;transition:transform .8s cubic-bezier(.22,.9,.3,1),opacity .8s ease}
   #menuBar.visible{transform:translateX(0);opacity:1}
   #menuBar .miniLogo{font-family:"Zen Old Mincho",serif;font-size:15px;letter-spacing:.24em;color:var(--ink);white-space:nowrap}
   #menuBar .menuItems{display:flex;gap:30px;overflow-x:auto;scrollbar-width:none}
@@ -161,6 +165,8 @@
     <div id="connect">connect</div>
   </div>
 </div>
+
+<div id="musicBar"><span class="mbTitle">♪ resonance</span><button id="mbPlay" type="button">▶ 再生</button><button id="mbStop" type="button">■ 停止</button></div>
 
 <main id="main">
   <!-- MENU BAR -->
@@ -273,7 +279,7 @@
     <div class="musicBox">
       <div class="songTitle">resonance</div>
       <div class="songNote">作詞：おしまいだらけ！</div>
-      <audio controls preload="metadata" src="resonance.mp3"></audio>
+      <audio id="bgm" controls preload="auto" src="resonance.mp3"></audio>
     </div>
     <div class="lyrics">永らえたい　愛していたい　君とまだいたい
 意思がエゴ書きなぞる僕の天命
@@ -408,6 +414,7 @@ Cメロ
   setTimeout(function(){ connect.classList.add('show'); }, 4300);
   connect.addEventListener('click', function(){
     if(!connect.classList.contains('show')) return;
+    startBgm();
     introCore.classList.add('gone');
     introLogo.classList.add('drop');
     setTimeout(function(){
@@ -447,6 +454,29 @@ Cメロ
   document.addEventListener('pointerdown', function(e){
     if(e.target.closest('a, button, #connect, .card')){ droplet(); }
   });
+
+  // 主題歌：開いたら自動再生を試み、ダメなら最初のタップで流す
+  var bgm = document.getElementById('bgm');
+  var bgmStarted = false, bgmStopped = false;
+  function startBgm(){
+    if(!bgm || bgmStarted || bgmStopped){ return; }
+    var p = bgm.play();
+    if(p && p.then){
+      p.then(function(){ bgmStarted = true; }).catch(function(){});
+    } else { bgmStarted = true; }
+  }
+  window.addEventListener('load', startBgm);
+  document.addEventListener('pointerdown', function(){ startBgm(); });
+  var mbPlay = document.getElementById('mbPlay');
+  var mbStop = document.getElementById('mbStop');
+  if(mbPlay){ mbPlay.addEventListener('click', function(){
+    bgmStopped = false;
+    if(bgm){ bgm.play(); bgmStarted = true; }
+  }); }
+  if(mbStop){ mbStop.addEventListener('click', function(){
+    bgmStopped = true;
+    if(bgm){ bgm.pause(); bgm.currentTime = 0; }
+  }); }
 
   // キャラカードの波紋（細い円の重なり）
   document.querySelectorAll('.card').forEach(function(card){
