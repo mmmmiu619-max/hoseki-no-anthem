@@ -262,8 +262,6 @@
   .rdFoot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px}
   .rdBtn{background:none;border:1px solid rgba(240,200,120,.35);color:#e8e4da;border-radius:999px;padding:8px 14px;cursor:pointer;font-family:inherit;font-size:14px}
   .rdPage{color:var(--muted);font-size:13px;letter-spacing:.1em}
-  .pdfLink{display:none;margin-top:10px;font-size:13px;color:var(--muted);letter-spacing:.08em}
-  .pdfLink.show{display:inline-block}
   .iconNav{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:4px auto 34px;max-width:660px}
   .iconNavBtn{width:54px;height:54px;border-radius:50%;padding:0;border:1px solid rgba(240,200,120,.45);background:none;cursor:pointer;overflow:hidden;flex:0 0 auto;opacity:0;transform:translateX(48px);transition:opacity .55s ease,transform .6s cubic-bezier(.22,.8,.3,1)}
   .iconNav.play .iconNavBtn{opacity:1;transform:translateX(0)}
@@ -570,7 +568,7 @@
     <h2><span class="en">SHOP</span>ショップ</h2>
     <div class="rule"></div>
     <div class="diaWallet">所持ダイヤ 💎 <span id="shopDia">0</span></div>
-    <p class="shopNote">商品のダウンロードにはダイヤが必要です。ダイヤはミニゲームで集められます。購入済みの商品は、繰り返しダウンロードできます。短編2冊は購入するとページ内でも読めます。</p>
+    <p class="shopNote">商品のダウンロードにはダイヤが必要です。ダイヤはミニゲームで集められます。購入済みの商品は、繰り返しダウンロードできます。短編2冊は購入するとページ内で読めます。</p>
     <div class="shopItem">
       <img class="shopCover" src="shop-aruiwa.jpg" alt="『あるいは人間的な』表紙">
       <div class="shopInfo">
@@ -595,10 +593,9 @@
       <img class="shopCover" src="shop-otaku.jpg" alt="『スパークアンバーのオタク』表紙">
       <div class="shopInfo">
         <div class="shopTitle">スパークアンバーのオタク</div>
-        <p class="shopDesc">スパークアンバーが登場する短編小説。購入するとページ内で読めます。PDF形式／全6ページ。</p>
+        <p class="shopDesc">スパークアンバーが登場する短編小説。購入するとページ内で読めます。</p>
         <div class="shopPrice">💎1900</div>
-        <button type="button" class="dlBtn buyBtn" data-id="otaku" data-price="1900" data-reader="otaku" data-href="sparkamber-no-otaku.pdf">購入してダウンロード 💎1900</button>
-        <a class="pdfLink" data-for="otaku" href="sparkamber-no-otaku.pdf" download>PDF版をダウンロード</a>
+        <button type="button" class="dlBtn buyBtn" data-id="otaku" data-price="1900" data-reader="otaku">購入する 💎1900</button>
       </div>
     </div>
     <div class="shopItem">
@@ -606,10 +603,9 @@
       <div class="shopInfo">
         <div class="shopTitle">とるにたらない</div>
         <div class="shopAuthor">作：仁階堂いづ</div>
-        <p class="shopDesc">エリアとスパークアンバーが登場する短編小説。購入するとページ内で読めます。PDF形式／全7ページ。</p>
+        <p class="shopDesc">エリアとスパークアンバーが登場する短編小説。購入するとページ内で読めます。</p>
         <div class="shopPrice">💎1900</div>
-        <button type="button" class="dlBtn buyBtn" data-id="toruni" data-price="1900" data-reader="toruni" data-href="torunitawaranai.pdf">購入してダウンロード 💎1900</button>
-        <a class="pdfLink" data-for="toruni" href="torunitawaranai.pdf" download>PDF版をダウンロード</a>
+        <button type="button" class="dlBtn buyBtn" data-id="toruni" data-price="1900" data-reader="toruni">購入する 💎1900</button>
       </div>
     </div>
   </section>
@@ -1023,7 +1019,7 @@
         b.textContent = b.dataset.reader ? '読む（購入済み）' : 'ダウンロード（購入済み）';
         b.classList.add('owned');
       } else {
-        b.textContent = '購入してダウンロード 💎' + price;
+        b.textContent = b.dataset.reader ? '購入する 💎' + price : '購入してダウンロード 💎' + price;
         b.classList.remove('owned');
       }
     }
@@ -1055,8 +1051,8 @@
           purSave();
           diaSave();
           renderShop();
-          renderPdfLinks();
-          doDownload(href);
+          if(b.dataset.reader){ openReader(b.dataset.reader); }
+          else { doDownload(href); }
           return;
         }
         if(diaBalance >= price){
@@ -1194,13 +1190,6 @@
     rdResizeTimer = setTimeout(function(){ rdPaginate(); rdShow(); }, 250);
   });
 
-  var pdfLinks = document.querySelectorAll('.pdfLink');
-  function renderPdfLinks(){
-    for(var i = 0; i < pdfLinks.length; i++){
-      pdfLinks[i].classList.toggle('show', isPurchased(pdfLinks[i].getAttribute('data-for')));
-    }
-  }
-  renderPdfLinks();
   renderShop();
 
   // キャラ詳細ページ（カードをタップで開く）
