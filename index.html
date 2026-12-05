@@ -233,6 +233,9 @@
   #charDetail.open{display:flex}
   .cdPanel{background:var(--bg2);border:1px solid rgba(240,200,120,.45);border-radius:6px;max-width:660px;width:100%;max-height:86vh;overflow-y:auto;padding:34px 30px 40px;position:relative;animation:fadeUp .7s ease;text-align:center}
   .cdIcon{width:124px;height:124px;border-radius:50%;object-fit:cover;border:1px solid rgba(240,200,120,.55);margin-bottom:16px}
+  .iconNav{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:4px auto 34px;max-width:660px}
+  .iconNavBtn{width:54px;height:54px;border-radius:50%;padding:0;border:1px solid rgba(240,200,120,.45);background:none;cursor:pointer;overflow:hidden;flex:0 0 auto}
+  .iconNavBtn img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
   .cdBody{margin-top:20px;text-align:left}
   .cdBody p{font-size:14.5px;line-height:1.95;margin-bottom:16px}
   .cdBody p:last-child{margin-bottom:0}
@@ -377,7 +380,20 @@
   <section id="characters">
     <h2><span class="en">CARAT</span>キャラクター</h2>
     <div class="rule"></div>
-    <p class="secNote">カードをタップすると詳細が開きます</p>
+    <p class="secNote">アイコンやカードをタップすると詳細が開きます</p>
+    <div class="iconNav">
+      <button type="button" class="iconNavBtn" data-char="amber"><img src="icon-amber.jpg" alt="スパークアンバー"></button>
+      <button type="button" class="iconNavBtn" data-char="aine"><img src="icon-aine.jpg" alt="アイネ"></button>
+      <button type="button" class="iconNavBtn" data-char="rubedo"><img src="icon-rubedo.jpg" alt="ルベドラルゴン"></button>
+      <button type="button" class="iconNavBtn" data-char="gluttony"><img src="icon-gluttony.jpg" alt="ダークグラトニー"></button>
+      <button type="button" class="iconNavBtn" data-char="area"><img src="icon-area.jpg" alt="エリア"></button>
+      <button type="button" class="iconNavBtn" data-char="okina"><img src="icon-okina.jpg" alt="オキナ"></button>
+      <button type="button" class="iconNavBtn" data-char="hatti"><img src="icon-hatti.jpg" alt="ハティ・バレンタイン"></button>
+      <button type="button" class="iconNavBtn" data-char="elfina"><img src="icon-elfina.jpg" alt="エルフィーナ"></button>
+      <button type="button" class="iconNavBtn" data-char="fen"><img src="icon-fen.jpg" alt="フェン＝ミッドナイト"></button>
+      <button type="button" class="iconNavBtn" data-char="fortune"><img src="icon-fortune.jpg" alt="フォーチュンクラバ"></button>
+      <button type="button" class="iconNavBtn" data-char="mutante"><img src="icon-mutante.jpg" alt="ミュータンテリカル"></button>
+    </div>
     <div class="cards">
       <div class="card" data-char="amber"><img class="icon" src="icon-amber.jpg" alt="スパークアンバーのアイコン"><div class="gemName">スパークアンバー</div><div class="realName">関野褒（せきの ほう）</div><div class="gem">琥珀 ／ 雷と眠りの魔法</div><p class="desc">通り名は「怒れる姉」。14歳でデビューした男性の魔法少女。忌々しいほどうるさい陽だまり。アイネの志を継ぎ、毎週金曜に魔法少女のお茶会を主催する。「魔法少女が1人にならない世界」を目指す。</p></div>
       <div class="card" data-char="aine"><img class="icon" src="icon-aine.jpg" alt="アイネのアイコン"><div class="gemName">アイネ</div><div class="realName">市ノ瀬莉里（いちのせ りり）</div><div class="gem">ダイヤモンド ／ 自分に目を釘付けにし、相手の身体を固めてヒールで砕く</div><p class="desc">アンバーの最初の師匠。「誰より無垢で、誰より優しく、誰より壊れやすく、誰より強く、誰より愛情深い」。</p></div>
@@ -1029,6 +1045,16 @@
     (function(card){
       card.addEventListener('click', function(){ openCharDetail(card); });
     })(allCards[ci]);
+  }
+  var navBtns = document.querySelectorAll('.iconNavBtn');
+  for(var ni = 0; ni < navBtns.length; ni++){
+    (function(btn){
+      btn.addEventListener('click', function(){
+        var key = btn.getAttribute('data-char');
+        var card = document.querySelector('.card[data-char="' + key + '"]');
+        if(card){ openCharDetail(card); }
+      });
+    })(navBtns[ni]);
   }
   var cdCloseBtn = document.getElementById('cdClose');
   if(cdCloseBtn){ cdCloseBtn.addEventListener('click', closeCharDetail); }
