@@ -228,6 +228,19 @@
   #gameStart{margin-top:18px;padding:11px 30px;background:none;border:1px solid var(--amber);color:var(--amber-soft);letter-spacing:.14em;font-size:14.5px;cursor:pointer;font-family:inherit}
   #gameStart:disabled{opacity:.45;cursor:default}
   #gameMsg{margin-top:14px;min-height:1.6em;font-size:14px;color:var(--ink)}
+
+  /* ---------- CHAR DETAIL ---------- */
+  .secNote{text-align:center;color:var(--muted);font-size:12.5px;letter-spacing:.1em;margin-bottom:26px}
+  #charDetail{position:fixed;inset:0;z-index:140;background:rgba(5,5,10,.74);display:none;align-items:center;justify-content:center;padding:20px 14px}
+  #charDetail.open{display:flex}
+  .cdPanel{background:var(--bg2);border:1px solid rgba(240,200,120,.45);border-radius:6px;max-width:660px;width:100%;max-height:86vh;overflow-y:auto;padding:34px 30px 40px;position:relative;animation:fadeUp .7s ease;text-align:center}
+  .cdIcon{width:124px;height:124px;border-radius:50%;object-fit:cover;border:1px solid rgba(240,200,120,.55);margin-bottom:16px}
+  .cdBody{margin-top:20px;text-align:left}
+  .cdBody p{font-size:14.5px;line-height:1.95;margin-bottom:16px}
+  .cdBody p:last-child{margin-bottom:0}
+  .cdQuote{color:var(--amber-soft);border-left:2px solid rgba(240,200,120,.5);padding-left:14px}
+  #cdClose{position:absolute;top:10px;right:12px;background:none;border:none;color:var(--muted);font-size:14px;letter-spacing:.14em;cursor:pointer;padding:8px;font-family:inherit}
+  #cdClose:hover{color:var(--amber-soft)}
 </style>
 </head>
 <body class="locked">
@@ -259,6 +272,16 @@
 <canvas id="waveBar"></canvas>
 <div id="sepiaVeil"></div>
 <img id="dustVeil" src="apng_dust_down.png" alt="">
+<div id="charDetail">
+  <div class="cdPanel">
+    <button id="cdClose" type="button">× 閉じる</button>
+    <img id="cdIcon" class="cdIcon" alt="">
+    <div id="cdGemName" class="gemName"></div>
+    <div id="cdRealName" class="realName"></div>
+    <div id="cdGem" class="gem"></div>
+    <div id="cdBody" class="cdBody"></div>
+  </div>
+</div>
 
 <main id="main">
   <!-- MENU BAR -->
@@ -356,18 +379,19 @@
   <section id="characters">
     <h2><span class="en">CHARACTERS</span>キャラクター</h2>
     <div class="rule"></div>
+    <p class="secNote">カードをタップすると詳細が開きます</p>
     <div class="cards">
-      <div class="card"><img class="icon" src="icon-amber.jpg" alt="スパークアンバーのアイコン"><div class="gemName">スパークアンバー</div><div class="realName">関野褒（せきの ほう）</div><div class="gem">琥珀 ／ 雷と眠りの魔法</div><p class="desc">通り名は「怒れる姉」。14歳でデビューした男性の魔法少女。アイネの志を継ぎ、毎週金曜に魔法少女のお茶会を主催する。「魔法少女が1人にならない世界」を目指す。</p></div>
-      <div class="card"><img class="icon" src="icon-aine.jpg" alt="アイネのアイコン"><div class="gemName">アイネ</div><div class="realName">市ノ瀬莉里（いちのせ りり）</div><div class="gem">ダイヤモンド</div><p class="desc">アンバーの最初の師匠。「誰より無垢で、誰より優しく、誰より壊れやすく、誰より強く、誰より愛情深い」。</p></div>
-      <div class="card"><img class="icon" src="icon-rubedo.jpg" alt="ルベドラルゴンのアイコン"><div class="gemName">ルベドラルゴン</div><div class="realName">—</div><div class="gem">カーネリアン ／ 炎</div><p class="desc">魔法少女歴42年、58歳。40年以上戦う最上位級の魔法少女。豪快、好戦的、自由奔放。アンバーの二人目の師匠。</p></div>
-      <div class="card"><img class="icon" src="icon-gluttony.jpg" alt="ダークグラトニーのアイコン"><div class="gemName">ダークグラトニー</div><div class="realName">—</div><div class="gem">ブラックダイヤモンド</div><p class="desc">19歳女性。アンバーの元相棒。白い軍服風の服に黒い髪。</p></div>
-      <div class="card"><img class="icon" src="icon-area.jpg" alt="エリアのアイコン"><div class="gemName">エリア</div><div class="realName">琴吹ほとり（ことぶき ほとり）</div><div class="gem">スフェーン ／ 風</div><p class="desc">17歳の女子高生。通り名は「照らし出す新緑」。SNSではいつも笑顔でキラキラした魔法少女として発信する。人の嘘が分かる。</p></div>
-      <div class="card"><img class="icon" src="icon-okina.jpg" alt="オキナのアイコン"><div class="gemName">オキナ</div><div class="realName">—</div><div class="gem">グレームーンストーン</div><p class="desc">27歳女性。穏やかでおっとりと微笑む。「この子の未来を守りたい」「絶対に帰る」と決意して戦う。衣装は雛祭り・菱餅モチーフ。</p></div>
-      <div class="card"><img class="icon" src="icon-hatti.jpg" alt="ハティ・バレンタインのアイコン"><div class="gemName">ハティ・バレンタイン</div><div class="realName">雛桔百鹿（ひなきく ももか）</div><div class="gem">ピンクダイヤモンド</div><p class="desc">18歳女性、魔法少女3年目。通り名は「簒奪者」。快活で感情豊か。「はっは！うちに任せて！」</p></div>
-      <div class="card"><img class="icon" src="icon-elfina.jpg" alt="エルフィーナのアイコン"><div class="gemName">エルフィーナ</div><div class="realName">フィーナ</div><div class="gem">支援役</div><p class="desc">味方の士気と火力を上げる支援役。世間から「ジャンヌ」などと呼ばれていた。相棒はリーラネイル。</p></div>
-      <div class="card"><img class="icon" src="icon-fen.jpg" alt="フェン＝ミッドナイトのアイコン"><div class="gemName">フェン＝ミッドナイト</div><div class="realName">初名楽愛（はつな らあ）</div><div class="gem">ターコイズ</div><p class="desc">17歳女性。魔法少女オタクで語り出すと長い。作者いわく「愉快なキャラ」。</p></div>
-      <div class="card"><img class="icon" src="icon-fortune.jpg" alt="フォーチュンクラバのアイコン"><div class="gemName">フォーチュンクラバ</div><div class="realName">初名穂希（はつな ほき）</div><div class="gem">パパラチアサファイア</div><p class="desc">14歳女性。老舗の花屋の娘で、花をこよなく愛する。語尾は「〜なの」。フェンとは親戚。</p></div>
-      <div class="card"><img class="icon" src="icon-mutante.jpg" alt="ミュータンテリカルのアイコン"><div class="gemName">ミュータンテリカル</div><div class="realName">―</div><div class="gem">シトリン</div><p class="desc">アンバーの熱心なファンだった。</p></div>
+      <div class="card" data-char="amber"><img class="icon" src="icon-amber.jpg" alt="スパークアンバーのアイコン"><div class="gemName">スパークアンバー</div><div class="realName">関野褒（せきの ほう）</div><div class="gem">琥珀 ／ 雷と眠りの魔法</div><p class="desc">通り名は「怒れる姉」。14歳でデビューした男性の魔法少女。忌々しいほどうるさい陽だまり。アイネの志を継ぎ、毎週金曜に魔法少女のお茶会を主催する。「魔法少女が1人にならない世界」を目指す。</p></div>
+      <div class="card" data-char="aine"><img class="icon" src="icon-aine.jpg" alt="アイネのアイコン"><div class="gemName">アイネ</div><div class="realName">市ノ瀬莉里（いちのせ りり）</div><div class="gem">ダイヤモンド ／ 自分に目を釘付けにし、相手の身体を固めてヒールで砕く</div><p class="desc">アンバーの最初の師匠。「誰より無垢で、誰より優しく、誰より壊れやすく、誰より強く、誰より愛情深い」。</p></div>
+      <div class="card" data-char="rubedo"><img class="icon" src="icon-rubedo.jpg" alt="ルベドラルゴンのアイコン"><div class="gemName">ルベドラルゴン</div><div class="realName">—</div><div class="gem">カーネリアン ／ 炎</div><p class="desc">魔法少女歴42年、58歳。40年以上戦う最上位級の魔法少女。豪快、好戦的、自由奔放。アンバーの二人目の師匠。</p></div>
+      <div class="card" data-char="gluttony"><img class="icon" src="icon-gluttony.jpg" alt="ダークグラトニーのアイコン"><div class="gemName">ダークグラトニー</div><div class="realName">—</div><div class="gem">ブラックダイヤモンド</div><p class="desc">19歳女性。アンバーの元相棒。白い軍服風の服に黒い髪。黒い霧を操り、食わせる。</p></div>
+      <div class="card" data-char="area"><img class="icon" src="icon-area.jpg" alt="エリアのアイコン"><div class="gemName">エリア</div><div class="realName">琴吹ほとり（ことぶき ほとり）</div><div class="gem">スフェーン ／ 風</div><p class="desc">17歳の女子高生。通り名は「照らし出す新緑」。5個のパーティクルを操る中距離型。SNSではいつも笑顔でキラキラした魔法少女として発信する。人の嘘が分かる。</p></div>
+      <div class="card" data-char="okina"><img class="icon" src="icon-okina.jpg" alt="オキナのアイコン"><div class="gemName">オキナ</div><div class="realName">—</div><div class="gem">グレームーンストーン ／ 傘型のステッキからマシンガンのように魔力弾を撃つ</div><p class="desc">27歳女性。穏やかでおっとりと微笑む。「この子の未来を守りたい」「絶対に帰る」と決意して戦う。衣装は雛祭り・菱餅モチーフ。命を賭けて戦うことに10年迷っていたが、子供の命を実際に背負う立場になって、少しでもいい未来のために変身を決意した。実際戦闘したら大層楽しかった。</p></div>
+      <div class="card" data-char="hatti"><img class="icon" src="icon-hatti.jpg" alt="ハティ・バレンタインのアイコン"><div class="gemName">ハティ・バレンタイン</div><div class="realName">雛桔百鹿（ひなきく ももか）</div><div class="gem">ピンクダイヤモンド</div><p class="desc">18歳女性、魔法少女3年目。通り名は「簒奪者」。快活で感情豊か。「はっは！うちに任せて！」目隠しをした状態で魔力を纏った拳を使い、チャージ中に汚泥の視力と平衡感覚を奪う。苺チョコ配色、短いパステルピンク髪、レースのアイマスク、ハートに深く刺さるレイピアが特徴。</p></div>
+      <div class="card" data-char="elfina"><img class="icon" src="icon-elfina.jpg" alt="エルフィーナのアイコン"><div class="gemName">エルフィーナ</div><div class="realName">フィーナ</div><div class="gem">翡翠 ／ 支援役</div><p class="desc">味方の士気と火力を上げる支援役。世間から「ジャンヌ」などと呼ばれていた。相棒はリーラネイル。師匠はルベドラルゴン。</p></div>
+      <div class="card" data-char="fen"><img class="icon" src="icon-fen.jpg" alt="フェン＝ミッドナイトのアイコン"><div class="gemName">フェン＝ミッドナイト</div><div class="realName">初名楽愛（はつな らあ）</div><div class="gem">ターコイズ ／ 重力を操る</div><p class="desc">17歳女性。魔法少女オタクで語り出すと長い。作者いわく「愉快なキャラ」。</p></div>
+      <div class="card" data-char="fortune"><img class="icon" src="icon-fortune.jpg" alt="フォーチュンクラバのアイコン"><div class="gemName">フォーチュンクラバ</div><div class="realName">初名穂希（はつな ほき）</div><div class="gem">パパラチアサファイア ／ 魔法の力を鉄球に込める</div><p class="desc">14歳女性。老舗の花屋の娘で、花をこよなく愛する。語尾は「〜なの」。フェンとは親戚。武器は薔薇色のフレイル。</p></div>
+      <div class="card" data-char="mutante"><img class="icon" src="icon-mutante.jpg" alt="ミュータンテリカルのアイコン"><div class="gemName">ミュータンテリカル</div><div class="realName">譲羽すずめ</div><div class="gem">シトリン ／ デバフ・バフ・強いガード</div><p class="desc">愛さえあればなんでもできる、元アンバー強火オタクであり、現アンバー強火オタクな魔法少女課職員。23歳。思いついた物全てを実行・完成させてきたおもしれー女。</p></div>
     </div>
   </section>
 
@@ -925,6 +949,51 @@
     })(buyBtns[bi]);
   }
   renderShop();
+
+  // キャラ詳細ページ（カードをタップで開く）
+  var CHAR_DETAILS = {
+    amber: '<p>通り名は「怒れる姉」。14歳でデビューした男性の魔法少女で、身体年齢は14歳頃で停止している。性格は忌々しいほどうるさい陽だまり。真面目で優しく、面倒見がよい。</p><p>中卒で、もとは医師志望。夜勤の母のために家事をし、お茶会には手作りクッキーを持っていく。雷と眠りの魔法を使うが、自身は一度に1時間以上眠れない。</p><p>最初の師匠はアイネ。彼女の志を継いで毎週金曜に魔法少女のお茶会を主催し、「魔法少女が1人にならない世界」を目指す。新人の援護や救援・指揮を担い、SNSで汚泥の出現情報も追っている。</p>',
+    aine: '<p>ダイヤモンドの魔法少女。アンバーの最初の師匠。</p><p>作者の人物評は「誰より無垢で、誰より優しく、誰より壊れやすく、誰より強く、誰より愛情深い」。</p><p>魔法は、自分に目を釘付けにし、相手の身体を固めてヒールで砕く。</p>',
+    rubedo: '<p>魔法少女歴42年、58歳男性。40年以上戦う最上位級の魔法少女で、片手で敵を焼き払うほど強い。宝石はカーネリアン、属性は炎。</p><p>豪快、好戦的、自由奔放。一人称は「俺」「俺様」。初対面で弟子宣言するほど押しが強く、人生も戦いも楽しむ。人を助ける理由は「力があるのに見殺しにする自分が嫌」だから。</p><p>投資で億を築いた資産家でもある。アンバーの二人目の師匠で、エルフィーナの師匠でもある。</p>',
+    gluttony: '<p>19歳女性。宝石はブラックダイヤモンド。アンバーの元相棒。</p><p>外見は白い軍服風の服に黒い髪。戦い方は、黒い霧を操り、食わせる。</p>',
+    area: '<p>17歳の女子高生。通り名は「照らし出す新緑」。宝石はスフェーン、属性は風。5個のパーティクルを操る中距離型。</p><p>SNSではいつも笑顔でキラキラした魔法少女として発信する。人の嘘が分かる。</p>',
+    okina: '<p>27歳女性。宝石はグレームーンストーン。17歳で石を得て、27歳でデビューした。</p><p>穏やかでおっとりと微笑む。命を賭けて戦うことに10年迷っていたが、子供の命を実際に背負う立場になって、少しでもいい未来のために変身を決意した。「この子の未来を守りたい」「絶対に帰る」と決意して戦う一方、実際戦闘したら大層楽しかったという、戦闘を楽しむ一面がある。</p><p>魔法は、傘型のステッキからマシンガンのように魔力弾を撃つ。外見は肩までの灰色ボブに額を出したセンターパート、グレージュの虹彩と白い円形瞳孔。衣装は雛祭り・菱餅モチーフで、白い中空楕円の頭飾り、肩から腰へ渡るグレームーンストーンのチェーン、黄緑の円形の唐傘を持つ。</p>',
+    hatti: '<p>18歳女性、魔法少女3年目。宝石はピンクダイヤモンド。通り名は「簒奪者」。</p><p>快活で感情豊か。悪いものは悪いと怒れる。変身理由は厨二病で、「自分の思う一番かっこいい自分は魔法少女でいる時」。</p><p>目隠しをした状態で魔力を纏った拳を使い、チャージ中に汚泥の視力と平衡感覚を奪う。苺チョコ配色、短いパステルピンク髪、レースのアイマスク、ハートに深く刺さるレイピアが特徴。</p><p class="cdQuote">「はっは！うちに任せて！」「やるねえ、こっからじゃん？」</p>',
+    elfina: '<p>宝石は翡翠。味方の士気と火力を上げる支援役。戦場に駆けつけ、戦闘後の撤収を担う人にも敬意を払う。世間から「ジャンヌ」などと呼ばれていた。</p><p>相棒はリーラネイルで、二人には「5番」という連携手順がある。師匠はルベドラルゴン。</p>',
+    fen: '<p>17歳女性。宝石はターコイズ。魔法は重力を操る。</p><p>魔法少女オタクで語り出すと長い。作者いわく「愉快なキャラ」。家族も愉快で、母は喧嘩の翌日に「前日のこれが効いたぜワードTシャツ」を着て、父は深夜にUSJへ行きたいと思い立って楽愛を連れ出し、兄は無限ジェンガのYouTuber。</p><p class="cdQuote">「受けて立ちます。王は座して待つのみです」「私には誰も付いてこられません。瞬足履いてるので。コーナーで勝負はフィニッシュド。ここがあなたの墓場です」</p>',
+    fortune: '<p>14歳女性。宝石はパパラチアサファイア。老舗の花屋の娘で、花をこよなく愛する。語尾は「〜なの」。フェンとは親戚。</p><p>魔法の力を鉄球に込めて戦う。武器は薔薇色のフレイル（長い鎖の先に薔薇で覆われたモーニングスター）。戦闘配信中にも花を解説し、「お花への誤解を解きたいの」と語る一方、汚泥には非常に口が悪い。</p><p>衣装はピエロモチーフ。ピンクとオレンジは混ぜずに両方を見せ、四枚花弁や菱形チャームを使う。</p>',
+    mutante: '<p>本名は譲羽すずめ。23歳。宝石はシトリン。魔法はデバフ、バフ、強いガード。</p><p>愛さえあればなんでもできる、元アンバー強火オタクであり、現アンバー強火オタクな魔法少女課職員。思いついた物全てを実行・完成させてきたおもしれー女。</p>'
+  };
+  var charDetail = document.getElementById('charDetail');
+  function openCharDetail(card){
+    var key = card.getAttribute('data-char');
+    if(!key || !CHAR_DETAILS[key] || !charDetail){ return; }
+    var img = card.querySelector('img.icon');
+    var cdIcon = document.getElementById('cdIcon');
+    if(img && cdIcon){ cdIcon.src = img.src; cdIcon.alt = img.alt || ''; }
+    document.getElementById('cdGemName').textContent = card.querySelector('.gemName').textContent;
+    document.getElementById('cdRealName').textContent = card.querySelector('.realName').textContent;
+    document.getElementById('cdGem').textContent = card.querySelector('.gem').textContent;
+    document.getElementById('cdBody').innerHTML = CHAR_DETAILS[key];
+    charDetail.classList.add('open');
+    document.body.classList.add('locked');
+    charDetail.querySelector('.cdPanel').scrollTop = 0;
+  }
+  function closeCharDetail(){
+    if(charDetail){ charDetail.classList.remove('open'); }
+    document.body.classList.remove('locked');
+  }
+  var allCards = document.querySelectorAll('.card[data-char]');
+  for(var ci = 0; ci < allCards.length; ci++){
+    (function(card){
+      card.addEventListener('click', function(){ openCharDetail(card); });
+    })(allCards[ci]);
+  }
+  var cdCloseBtn = document.getElementById('cdClose');
+  if(cdCloseBtn){ cdCloseBtn.addEventListener('click', closeCharDetail); }
+  if(charDetail){
+    charDetail.addEventListener('click', function(e){ if(e.target === charDetail){ closeCharDetail(); } });
+  }
 </script>
 </body>
 </html>
