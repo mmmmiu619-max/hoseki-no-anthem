@@ -126,6 +126,16 @@
   .newsItem{display:flex;gap:20px;border-bottom:1px solid var(--line);padding:14px 4px;font-size:14.5px}
   .newsItem .date{color:var(--muted);font-family:Georgia,serif;letter-spacing:.12em;white-space:nowrap}
   .comingSoon{text-align:center;color:var(--muted);font-size:14px;letter-spacing:.24em;padding:26px 0 8px}
+  .galGrid{display:flex;flex-direction:column;gap:46px;max-width:680px;margin:10px auto 0}
+  .galItem{margin:0;text-align:center}
+  .galImgWrap{overflow:hidden;border-radius:10px;border:1px solid rgba(240,200,120,.25)}
+  .galImg{width:100%;display:block;filter:blur(16px) saturate(.92);transform:scale(1.08);transition:filter .8s ease,transform .8s ease}
+  .galItem.unlocked .galImg{filter:none;transform:none}
+  .galCap{margin-top:14px;display:flex;flex-direction:column;gap:4px}
+  .galTitle{font-size:17px;letter-spacing:.1em;color:var(--amber-soft)}
+  .galChara{font-size:13px;color:var(--muted);letter-spacing:.08em}
+  .galBtn{margin-top:12px}
+  .galItem.unlocked .galBtn{display:none}
 
   /* ---------- HIDDEN ---------- */
   #deepScroll{height:170vh;position:relative}
@@ -387,7 +397,7 @@
       <a href="#story"><span class="ovName">Story</span><span class="ovDesc">失った人を想いながら戦い続ける、魔法少女たちの物語</span></a>
       <a href="#characters"><span class="ovName">Carat</span><span class="ovDesc">宝石に選ばれた魔法少女たちの紹介</span></a>
       <a href="#world"><span class="ovName">World</span><span class="ovDesc">宝石と魔法少女、そして人喰いの侵略者「汚泥」について</span></a>
-      <a href="#gallery"><span class="ovName">Gallery</span><span class="ovDesc">作品イラストの展示室（準備中）</span></a>
+      <a href="#gallery"><span class="ovName">Gallery</span><span class="ovDesc">作品イラストの展示室</span></a>
       <a href="#game"><span class="ovName">Game</span><span class="ovDesc">宝石を集める30秒のミニゲーム</span></a>
       <a href="#shop"><span class="ovName">Shop</span><span class="ovDesc">グッズのお知らせ</span></a>
     </div>
@@ -475,7 +485,34 @@
   <section id="gallery">
     <h2><span class="en">GALLERY</span>ギャラリー</h2>
     <div class="rule"></div>
-    <p class="comingSoon">— 準備中 —</p>
+    <p class="secNote">イラストにはぼかしがかかっています。1枚につき 💎999 でぼかしを外せます。<br>所持ダイヤ 💎<span id="galDia">0</span></p>
+    <div class="galGrid">
+      <figure class="galItem" data-gal="aine">
+        <div class="galImgWrap"><img class="galImg" src="gallery-aine.jpg" alt="アイネのイラスト" loading="lazy"></div>
+        <figcaption class="galCap"><span class="galTitle">微笑みの残光</span><span class="galChara">登場キャラ：アイネ</span></figcaption>
+        <button type="button" class="dlBtn galBtn" data-gal="aine">ぼかしを外す 💎999</button>
+      </figure>
+      <figure class="galItem" data-gal="okina">
+        <div class="galImgWrap"><img class="galImg" src="gallery-okina.jpg" alt="オキナのイラスト" loading="lazy"></div>
+        <figcaption class="galCap"><span class="galTitle">唐傘、竹林を跳ぶ</span><span class="galChara">登場キャラ：オキナ</span></figcaption>
+        <button type="button" class="dlBtn galBtn" data-gal="okina">ぼかしを外す 💎999</button>
+      </figure>
+      <figure class="galItem" data-gal="elfina">
+        <div class="galImgWrap"><img class="galImg" src="gallery-elfina.jpg" alt="エルフィーナのイラスト" loading="lazy"></div>
+        <figcaption class="galCap"><span class="galTitle">青空へ旗を掲ぐ</span><span class="galChara">登場キャラ：エルフィーナ</span></figcaption>
+        <button type="button" class="dlBtn galBtn" data-gal="elfina">ぼかしを外す 💎999</button>
+      </figure>
+      <figure class="galItem" data-gal="hatti">
+        <div class="galImgWrap"><img class="galImg" src="gallery-hatti.jpg" alt="ハティ・バレンタインのイラスト" loading="lazy"></div>
+        <figcaption class="galCap"><span class="galTitle">簒奪者は笑う</span><span class="galChara">登場キャラ：ハティ・バレンタイン</span></figcaption>
+        <button type="button" class="dlBtn galBtn" data-gal="hatti">ぼかしを外す 💎999</button>
+      </figure>
+      <figure class="galItem" data-gal="area">
+        <div class="galImgWrap"><img class="galImg" src="gallery-area.jpg" alt="エリアのイラスト" loading="lazy"></div>
+        <figcaption class="galCap"><span class="galTitle">星屑の新緑</span><span class="galChara">登場キャラ：エリア</span></figcaption>
+        <button type="button" class="dlBtn galBtn" data-gal="area">ぼかしを外す 💎999</button>
+      </figure>
+    </div>
   </section>
 
   <!-- MUSIC -->
@@ -875,6 +912,8 @@
     var a = document.getElementById('diaCount'), b = document.getElementById('shopDia');
     if(a){ a.textContent = diaBalance; }
     if(b){ b.textContent = diaBalance; }
+    var g = document.getElementById('galDia');
+    if(g){ g.textContent = diaBalance; }
   }
   diaSave();
   var gField = document.getElementById('gameField');
@@ -1071,6 +1110,69 @@
       });
     })(buyBtns[bi]);
   }
+  // ギャラリー（ぼかし解除はダイヤ消費）
+  var GAL_PRICE = 999;
+  var galKey = 'anthem_gallery';
+  var galUnlocked = [];
+  try{ galUnlocked = JSON.parse(localStorage.getItem(galKey) || '[]'); if(!Array.isArray(galUnlocked)){ galUnlocked = []; } }catch(e){ galUnlocked = []; }
+  function galSave(){ try{ localStorage.setItem(galKey, JSON.stringify(galUnlocked)); }catch(e){} }
+  function isGalUnlocked(id){ return galUnlocked.indexOf(id) >= 0; }
+  var galBtns = document.querySelectorAll('.galBtn');
+  function renderGallery(){
+    for(var i = 0; i < galBtns.length; i++){
+      var b = galBtns[i];
+      if(b.dataset.busy === '1'){ continue; }
+      var item = document.querySelector('.galItem[data-gal="' + b.dataset.gal + '"]');
+      if(isGalUnlocked(b.dataset.gal)){
+        if(item){ item.classList.add('unlocked'); }
+        b.textContent = 'ぼかし解除済み';
+      } else {
+        if(item){ item.classList.remove('unlocked'); }
+        b.textContent = 'ぼかしを外す 💎' + GAL_PRICE;
+      }
+    }
+    diaSave();
+  }
+  function galBtnFlash(b, text, ms){
+    b.dataset.busy = '1';
+    b.textContent = text;
+    setTimeout(function(){
+      b.dataset.busy = '';
+      renderGallery();
+    }, ms);
+  }
+  for(var gi = 0; gi < galBtns.length; gi++){
+    (function(b){
+      b.addEventListener('click', function(){
+        var id = b.dataset.gal;
+        if(isGalUnlocked(id)){ return; }
+        if(b.dataset.confirm === '1'){
+          b.dataset.confirm = '';
+          diaBalance -= GAL_PRICE;
+          if(diaBalance < 0){ diaBalance = 0; }
+          galUnlocked.push(id);
+          galSave();
+          diaSave();
+          renderGallery();
+          return;
+        }
+        if(diaBalance >= GAL_PRICE){
+          b.dataset.confirm = '1';
+          b.dataset.busy = '1';
+          b.textContent = '本当に外す？ 💎' + GAL_PRICE;
+          setTimeout(function(){
+            b.dataset.confirm = '';
+            b.dataset.busy = '';
+            renderGallery();
+          }, 3500);
+        } else {
+          galBtnFlash(b, 'ダイヤが足りない（あと ' + (GAL_PRICE - diaBalance) + '💎）', 2600);
+        }
+      });
+    })(galBtns[gi]);
+  }
+  renderGallery();
+
   // 小説リーダー（短編2冊・購入済みで読める）
   var READER_BOOKS = {
     otaku: {title: 'スパークアンバーのオタク', paras: ["「スパークアンバーですか？」", "少年は目を見開いていた。真夜中、コンビニ、客は一人で俺は店員。気付けば口に出ていた言葉に、少年──関野褒はごくごくあっさりと頷いた。少しきまり悪そうに。モンエナの袋を受け取って。", "「はい。スパークアンバーです」", "俺がスパークアンバーを知ったのはいつだったか、はっきり覚えている。夏休みの時期に入る時に流れる、国が出す自宅で過ごすことを奨励するＣＭ。普段は女優なんかが出ているやつに、ニュースで見知った顔があって気になった。", "「皆さん、夏休み楽しんでますか？初めましての方は初めまして、こんにちは！怒れる姉、スパークアンバーです。人が密集するところ、人がいないところ、どっちも危険！怖い汚泥に出会っちゃいます。外出は控えて、おうちで夏休みを迎えましょう！」", "棒読みのセリフに、いまいち今喋っている言葉に合っていない少し遅れたジェスチャー。魔法少女がメディアにいることに驚いた。それより何より、最後のアンバーの言葉だけが強く凛としていて、心に残った。", "「どうしても、というときは、私を信じてください。絶対に守ります」", "その言葉だけが淀みなくて、何度も何度も言ってきた言葉であることがわかった。アンバーがにこ、と微笑みＣＭは次のものにうつり、俺は初めて恋を知った。ニュースにアンバーが出ていると嬉しかった。撮られるのが苦手なのか、カメラ目線になるとぎこちない表情が可愛らしい。戦闘中の映像を追ったものがＳＮＳに投稿されていた。新人魔法少女が汚泥に圧倒されているところを、水色の雷が割る。何か叫びながら走って行って雷を浴びせ、バク転で攻撃を交わし、彼女は吠える。ここまではいつも通りだ。彼女は戦場でいつも怒っている。なんでここまで彼女はいつも怒ってるんだろう？戦闘が終わる。アンバーがくるりと振り返ったのは、新人魔法少女の方。そして、アンバーはうっすらと笑った。満足と、安心と、慈愛を浮かべて。彼女はこの一瞬を奪われないために戦っているのだと分かった。ＣＭ以降スパークアンバーのファンが増えたらしい。スパークアンバーモチーフにしか見えないグッズを出すブランドもブランドだが、買ってしまう俺も俺だ。裏地が琥珀色で焦茶色の生地に水色のステッチが入った鞄を抱きしめながら、俺は喜ぶ自分に呆れた。彼女のことを考えている時間が幸せだった。彼女が頑張っているから、俺も頑張ろうという気持ちになれた。彼女が怒っていると俺も怒り、彼女が傷つくと自分が痛みを受けたようだった。彼女が仲間に笑いかけていると、自分がそこにいないことにやきもきしつつ、仲間思いの彼女を一層愛しく思った。彼女は人間だった。それも、中学生で成長が止まった青年だった。関野褒の卒業アルバムを見て、俺はどうすればいいのかわからなかった。俺は虚像を推していたのだろうか？今まで見てきたものはハリボテだったのか？毎日関野褒の顔を見た。事故現場の動画は削除されそうなのでダウンロードした。俺はまだどうすればいいのか分からなかった。誰にもわからないであろう虚しさと迷いと絶望でぐるぐるしていた。そんなとき、毎日見ている顔が職場にやってきたのだった。関野褒は小さかった。俺の一回り以上小さく、顔色は悪かった。白い肌にできたくまに、安物で染めた明るい髪が被さっていた。", "「あの…話がしたいんですけど、いいですか」", "自分から出てきた言葉が信じられなかった。なんでだ。なんでこんなこと言っちゃったんだろうと迷うまでもなく、関野褒が頷いてしまった。いいのかよ。", "「お兄さん、シフトいつまでですか？」", "「えっあっ…六時まで」", "「じゃあ、その時間に裏手にいますね」", "彼は去って行った。めんどくさそうというわけではなければ、からかってやろうという意図も感じられなかった。俺はシフトを半分上の空でこなし、裏手に行った。スパークアンバーが、そこにいた。", "「えっと……お兄さんは、私に会いたいのかなって思ったんだけど」", "アンバーは困ったように笑った。へたり込んでしまう。だって自覚してしまった。関野褒はこんなにも間違いなくスパークアンバーなのに、アンバーを見て込み上げたのはあの日と同じ恋心だったのだ。地べたに腰をついた俺を、アンバーは慌てながら抱き起こしてくれる。なんかいい匂いする。こんな夢あっていいのか。", "「……俺、ずっとスパークアンバーのこと応援してて」", "「そ、そうなんだ？ありがとう…それは嬉しい。すごく」", "「俺は、おれは…」", "彼女は俺の言葉を待っていた。俺が危ない奴だったらどうするんだよ危機感ないな、とか、中身十九の男だぞ、とかぐるぐる回る。喉からひりだした言葉は震えていた。", "「これからも、あなたを応援していいですか？」", "「えっ」", "自分でも、自分が何を言っているのかよくわからない。", "「俺は好きです。あなたが。すごく好きで、好きでいられたら嬉しいんです。これからも」", "アンバーは不思議そうに俺を見た。そして……笑った。嬉しそうに、安堵を込めて。動画で見た笑顔だった。", "「すごく嬉しいです」", "彼女の目に涙が浮かんだ。", "「嬉しいなあ」", "事実だとか真実とか裏事情とかどうでもよかったのだ。好きなのを決めるのは誰かや理屈じゃない。俺がどうしたいかだ。ただの一般人に応援したいと言われて涙ぐむこの人を、やっぱり俺は見ていたいのだ。アンバーは、関野褒は小さい声でまた繰り返した。", "「嬉しい」", "夜が明け始めていた。"]},
