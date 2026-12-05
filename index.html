@@ -6,7 +6,7 @@
 <title>宝石のアンセム</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Jost:wght@300;400&family=Zen+Old+Mincho:wght@400;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Cinzel:wght@500;700&family=Jost:wght@300;400&family=Zen+Old+Mincho:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
   :root{
     --bg:#0b0b14; --bg2:#12121f; --ink:#e8e6df; --muted:#9a97a8;
@@ -233,6 +233,37 @@
   #charDetail.open{display:flex}
   .cdPanel{background:var(--bg2);border:1px solid rgba(240,200,120,.45);border-radius:6px;max-width:660px;width:100%;max-height:86vh;overflow-y:auto;padding:34px 30px 40px;position:relative;animation:fadeUp .7s ease;text-align:center}
   .cdIcon{width:124px;height:124px;border-radius:50%;object-fit:cover;border:1px solid rgba(240,200,120,.55);margin-bottom:16px}
+  #cdRealName.veiled{color:transparent;background:linear-gradient(115deg,#454b61 15%,#7c86a3 36%,#333949 52%,#98a2bd 68%,#3c4257 85%);background-size:230% 100%;-webkit-background-clip:text;background-clip:text;animation:polarShift 4.5s ease-in-out infinite alternate;cursor:pointer}
+  @keyframes polarShift{from{background-position:0% 0}to{background-position:100% 0}}
+  #cdIcon.mono{filter:grayscale(1)}
+  .cdFamily{margin-top:28px;border-top:1px solid rgba(216,213,203,.18);padding-top:20px;text-align:left}
+  .cdFamily h4{font-size:13px;letter-spacing:.34em;color:#b9b4a6;margin-bottom:16px;font-weight:400;text-align:center}
+  .cdFamily p{color:#cfcbc0}
+  #veilWarn{position:fixed;inset:0;z-index:170;background:rgba(0,0,0,.62);display:none;align-items:center;justify-content:center;padding:24px}
+  #veilWarn.open{display:flex}
+  .vwInner{text-align:center;max-width:520px}
+  .vwHand{font-family:'Caveat',cursive;font-size:clamp(32px,7.4vw,46px);color:#fff;transform:rotate(-2deg);text-shadow:0 0 14px rgba(255,255,255,.25);margin:0}
+  .vwHand.tap{cursor:pointer;animation:vwPulse 1.6s ease-in-out infinite}
+  @keyframes vwPulse{0%,100%{opacity:1}50%{opacity:.5}}
+  .vwChoices{margin-top:40px;display:flex;flex-direction:column;gap:18px;align-items:center}
+  .vwChoice{background:none;border:none;color:#e8e4da;font-family:inherit;font-size:16px;letter-spacing:.14em;cursor:pointer;padding:6px 12px}
+  #reader{position:fixed;inset:0;z-index:150;background:#07070d;display:none}
+  #reader.open{display:block}
+  .rdPanel{height:100%;display:flex;flex-direction:column;max-width:780px;margin:0 auto;padding:14px 16px calc(14px + env(safe-area-inset-bottom));box-sizing:border-box}
+  .rdHead{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 0 10px}
+  .rdTitle{font-size:16px;letter-spacing:.08em;color:var(--amber-soft)}
+  #rdClose{background:none;border:1px solid rgba(240,200,120,.4);color:#e8e4da;border-radius:999px;padding:6px 14px;cursor:pointer;font-family:inherit}
+  .rdBody{flex:1;position:relative;overflow:hidden;background:rgba(255,255,255,.025);border:1px solid rgba(240,200,120,.16);border-radius:8px}
+  .rdPageView{position:absolute;inset:0;padding:26px 24px;overflow:hidden;line-height:1.95;letter-spacing:.02em;box-sizing:border-box}
+  .rdPageView p{margin:0 0 1.05em}
+  #rdMeasure{visibility:hidden;pointer-events:none}
+  .rdBar{height:3px;background:rgba(255,255,255,.12);margin-top:12px;border-radius:2px}
+  .rdBar span{display:block;height:100%;background:var(--amber);width:0;border-radius:2px;transition:width .3s ease}
+  .rdFoot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px}
+  .rdBtn{background:none;border:1px solid rgba(240,200,120,.35);color:#e8e4da;border-radius:999px;padding:8px 14px;cursor:pointer;font-family:inherit;font-size:14px}
+  .rdPage{color:var(--muted);font-size:13px;letter-spacing:.1em}
+  .pdfLink{display:none;margin-top:10px;font-size:13px;color:var(--muted);letter-spacing:.08em}
+  .pdfLink.show{display:inline-block}
   .iconNav{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:4px auto 34px;max-width:660px}
   .iconNavBtn{width:54px;height:54px;border-radius:50%;padding:0;border:1px solid rgba(240,200,120,.45);background:none;cursor:pointer;overflow:hidden;flex:0 0 auto;opacity:0;transform:translateX(48px);transition:opacity .55s ease,transform .6s cubic-bezier(.22,.8,.3,1)}
   .iconNav.play .iconNavBtn{opacity:1;transform:translateX(0)}
@@ -284,6 +315,35 @@
     <div id="cdGem" class="gem"></div>
     <div id="cdBody" class="cdBody"></div>
   </div>
+</div>
+
+<div id="veilWarn">
+  <div class="vwInner">
+    <p class="vwHand" id="vwText">Ignorance is bliss.</p>
+    <div class="vwChoices" id="vwChoices">
+      <button type="button" class="vwChoice" id="vwPeek">・窓を覗く</button>
+      <button type="button" class="vwChoice" id="vwBack">・引き返す</button>
+    </div>
+  </div>
+</div>
+
+<div id="reader">
+  <div class="rdPanel">
+    <div class="rdHead">
+      <div class="rdTitle" id="rdTitle"></div>
+      <button type="button" id="rdClose">× 閉じる</button>
+    </div>
+    <div class="rdBody" id="rdBody"></div>
+    <div class="rdBar"><span id="rdFill"></span></div>
+    <div class="rdFoot">
+      <button type="button" class="rdBtn" id="rdPrev">← 前へ</button>
+      <span class="rdPage" id="rdPage"></span>
+      <button type="button" class="rdBtn" id="rdFsMinus">A−</button>
+      <button type="button" class="rdBtn" id="rdFsPlus">A＋</button>
+      <button type="button" class="rdBtn" id="rdNext">次へ →</button>
+    </div>
+  </div>
+  <div id="rdMeasure" class="rdPageView"></div>
 </div>
 
 <main id="main">
@@ -509,7 +569,7 @@
     <h2><span class="en">SHOP</span>ショップ</h2>
     <div class="rule"></div>
     <div class="diaWallet">所持ダイヤ 💎 <span id="shopDia">0</span></div>
-    <p class="shopNote">商品のダウンロードにはダイヤが必要です。ダイヤはミニゲームで集められます。購入済みの商品は、繰り返しダウンロードできます。</p>
+    <p class="shopNote">商品のダウンロードにはダイヤが必要です。ダイヤはミニゲームで集められます。購入済みの商品は、繰り返しダウンロードできます。短編2冊は購入するとページ内でも読めます。</p>
     <div class="shopItem">
       <img class="shopCover" src="shop-aruiwa.jpg" alt="『あるいは人間的な』表紙">
       <div class="shopInfo">
@@ -534,9 +594,10 @@
       <img class="shopCover" src="shop-otaku.jpg" alt="『スパークアンバーのオタク』表紙">
       <div class="shopInfo">
         <div class="shopTitle">スパークアンバーのオタク</div>
-        <p class="shopDesc">スパークアンバーが登場する短編小説。PDF形式／全6ページ。</p>
+        <p class="shopDesc">スパークアンバーが登場する短編小説。購入するとページ内で読めます。PDF形式／全6ページ。</p>
         <div class="shopPrice">💎1900</div>
-        <button type="button" class="dlBtn buyBtn" data-id="otaku" data-price="1900" data-href="sparkamber-no-otaku.pdf">購入してダウンロード 💎1900</button>
+        <button type="button" class="dlBtn buyBtn" data-id="otaku" data-price="1900" data-reader="otaku" data-href="sparkamber-no-otaku.pdf">購入してダウンロード 💎1900</button>
+        <a class="pdfLink" data-for="otaku" href="sparkamber-no-otaku.pdf" download>PDF版をダウンロード</a>
       </div>
     </div>
     <div class="shopItem">
@@ -544,9 +605,10 @@
       <div class="shopInfo">
         <div class="shopTitle">とるにたらない</div>
         <div class="shopAuthor">作：仁階堂いづ</div>
-        <p class="shopDesc">エリアとスパークアンバーが登場する短編小説。PDF形式／全7ページ。</p>
+        <p class="shopDesc">エリアとスパークアンバーが登場する短編小説。購入するとページ内で読めます。PDF形式／全7ページ。</p>
         <div class="shopPrice">💎1900</div>
-        <button type="button" class="dlBtn buyBtn" data-id="toruni" data-price="1900" data-href="torunitawaranai.pdf">購入してダウンロード 💎1900</button>
+        <button type="button" class="dlBtn buyBtn" data-id="toruni" data-price="1900" data-reader="toruni" data-href="torunitawaranai.pdf">購入してダウンロード 💎1900</button>
+        <a class="pdfLink" data-for="toruni" href="torunitawaranai.pdf" download>PDF版をダウンロード</a>
       </div>
     </div>
   </section>
@@ -957,7 +1019,7 @@
       if(b.dataset.busy === '1'){ continue; }
       var price = parseInt(b.dataset.price, 10) || 0;
       if(isPurchased(b.dataset.id)){
-        b.textContent = 'ダウンロード（購入済み）';
+        b.textContent = b.dataset.reader ? '読む（購入済み）' : 'ダウンロード（購入済み）';
         b.classList.add('owned');
       } else {
         b.textContent = '購入してダウンロード 💎' + price;
@@ -980,7 +1042,10 @@
         var id = b.dataset.id;
         var price = parseInt(b.dataset.price, 10) || 0;
         var href = b.dataset.href;
-        if(isPurchased(id)){ doDownload(href); return; }
+        if(isPurchased(id)){
+          if(b.dataset.reader){ openReader(b.dataset.reader); return; }
+          doDownload(href); return;
+        }
         if(b.dataset.confirm === '1'){
           b.dataset.confirm = '';
           diaBalance -= price;
@@ -989,6 +1054,7 @@
           purSave();
           diaSave();
           renderShop();
+          renderPdfLinks();
           doDownload(href);
           return;
         }
@@ -1007,6 +1073,133 @@
       });
     })(buyBtns[bi]);
   }
+  // 小説リーダー（短編2冊・購入済みで読める）
+  var READER_BOOKS = {
+    otaku: {title: 'スパークアンバーのオタク', paras: ["「スパークアンバーですか？」", "少年は目を見開いていた。真夜中、コンビニ、客は一人で俺は店員。気付けば口に出ていた言葉に、少年──関野褒はごくごくあっさりと頷いた。少しきまり悪そうに。モンエナの袋を受け取って。", "「はい。スパークアンバーです」", "俺がスパークアンバーを知ったのはいつだったか、はっきり覚えている。夏休みの時期に入る時に流れる、国が出す自宅で過ごすことを奨励するＣＭ。普段は女優なんかが出ているやつに、ニュースで見知った顔があって気になった。", "「皆さん、夏休み楽しんでますか？初めましての方は初めまして、こんにちは！怒れる姉、スパークアンバーです。人が密集するところ、人がいないところ、どっちも危険！怖い汚泥に出会っちゃいます。外出は控えて、おうちで夏休みを迎えましょう！」", "棒読みのセリフに、いまいち今喋っている言葉に合っていない少し遅れたジェスチャー。魔法少女がメディアにいることに驚いた。それより何より、最後のアンバーの言葉だけが強く凛としていて、心に残った。", "「どうしても、というときは、私を信じてください。絶対に守ります」", "その言葉だけが淀みなくて、何度も何度も言ってきた言葉であることがわかった。アンバーがにこ、と微笑みＣＭは次のものにうつり、俺は初めて恋を知った。ニュースにアンバーが出ていると嬉しかった。撮られるのが苦手なのか、カメラ目線になるとぎこちない表情が可愛らしい。戦闘中の映像を追ったものがＳＮＳに投稿されていた。新人魔法少女が汚泥に圧倒されているところを、水色の雷が割る。何か叫びながら走って行って雷を浴びせ、バク転で攻撃を交わし、彼女は吠える。ここまではいつも通りだ。彼女は戦場でいつも怒っている。なんでここまで彼女はいつも怒ってるんだろう？戦闘が終わる。アンバーがくるりと振り返ったのは、新人魔法少女の方。そして、アンバーはうっすらと笑った。満足と、安心と、慈愛を浮かべて。彼女はこの一瞬を奪われないために戦っているのだと分かった。ＣＭ以降スパークアンバーのファンが増えたらしい。スパークアンバーモチーフにしか見えないグッズを出すブランドもブランドだが、買ってしまう俺も俺だ。裏地が琥珀色で焦茶色の生地に水色のステッチが入った鞄を抱きしめながら、俺は喜ぶ自分に呆れた。彼女のことを考えている時間が幸せだった。彼女が頑張っているから、俺も頑張ろうという気持ちになれた。彼女が怒っていると俺も怒り、彼女が傷つくと自分が痛みを受けたようだった。彼女が仲間に笑いかけていると、自分がそこにいないことにやきもきしつつ、仲間思いの彼女を一層愛しく思った。彼女は人間だった。それも、中学生で成長が止まった青年だった。関野褒の卒業アルバムを見て、俺はどうすればいいのかわからなかった。俺は虚像を推していたのだろうか？今まで見てきたものはハリボテだったのか？毎日関野褒の顔を見た。事故現場の動画は削除されそうなのでダウンロードした。俺はまだどうすればいいのか分からなかった。誰にもわからないであろう虚しさと迷いと絶望でぐるぐるしていた。そんなとき、毎日見ている顔が職場にやってきたのだった。関野褒は小さかった。俺の一回り以上小さく、顔色は悪かった。白い肌にできたくまに、安物で染めた明るい髪が被さっていた。", "「あの…話がしたいんですけど、いいですか」", "自分から出てきた言葉が信じられなかった。なんでだ。なんでこんなこと言っちゃったんだろうと迷うまでもなく、関野褒が頷いてしまった。いいのかよ。", "「お兄さん、シフトいつまでですか？」", "「えっあっ…六時まで」", "「じゃあ、その時間に裏手にいますね」", "彼は去って行った。めんどくさそうというわけではなければ、からかってやろうという意図も感じられなかった。俺はシフトを半分上の空でこなし、裏手に行った。スパークアンバーが、そこにいた。", "「えっと……お兄さんは、私に会いたいのかなって思ったんだけど」", "アンバーは困ったように笑った。へたり込んでしまう。だって自覚してしまった。関野褒はこんなにも間違いなくスパークアンバーなのに、アンバーを見て込み上げたのはあの日と同じ恋心だったのだ。地べたに腰をついた俺を、アンバーは慌てながら抱き起こしてくれる。なんかいい匂いする。こんな夢あっていいのか。", "「……俺、ずっとスパークアンバーのこと応援してて」", "「そ、そうなんだ？ありがとう…それは嬉しい。すごく」", "「俺は、おれは…」", "彼女は俺の言葉を待っていた。俺が危ない奴だったらどうするんだよ危機感ないな、とか、中身十九の男だぞ、とかぐるぐる回る。喉からひりだした言葉は震えていた。", "「これからも、あなたを応援していいですか？」", "「えっ」", "自分でも、自分が何を言っているのかよくわからない。", "「俺は好きです。あなたが。すごく好きで、好きでいられたら嬉しいんです。これからも」", "アンバーは不思議そうに俺を見た。そして……笑った。嬉しそうに、安堵を込めて。動画で見た笑顔だった。", "「すごく嬉しいです」", "彼女の目に涙が浮かんだ。", "「嬉しいなあ」", "事実だとか真実とか裏事情とかどうでもよかったのだ。好きなのを決めるのは誰かや理屈じゃない。俺がどうしたいかだ。ただの一般人に応援したいと言われて涙ぐむこの人を、やっぱり俺は見ていたいのだ。アンバーは、関野褒は小さい声でまた繰り返した。", "「嬉しい」", "夜が明け始めていた。"]},
+    toruni: {title: 'とるにたらない', paras: ["俺が十歳の頃だったと思う。玄関のドアが荒々しく開く音で目が覚めた。そんなことは初めてで、すわ強盗かと俺は虫取り網を抱えて震えたものだ。しかし、その後響いてきたのは愛する母さんの嗚咽で、俺は思わず網を投げ捨てた──。", "「あーんばー！」", "気付けば俺の肘をギベオンが引っ張って揺らしていた。胸元のチョーカーの赤が彼女に同期して揺れている。", "「このケーキ食べていーのか聞いてんだけど！」", "「うわっちゃんと確認してくる！？偽物かな！？」", "「アタシを何だと思ってんだテメェ」", "「でも今日は聞けたんだね、えらいえらい。食べていいよ」", "「ペット扱いだなー」", "「ユーク、その姿勢だと寝るよ」", "ギベオンはケーキを手掴みで食べ始めた。そんな彼女を眺めつつテーブルに突っ伏して足をぶらぶらさせているのはユークレース。", "「ぐぅ」", "言ってる間に寝た。マイペースな魔法少女だ。今日は二月十四日の金曜日。せっかくお茶会とバレンタインが重なったのだからとお菓子を持ってきてくれる魔法少女が多く、おかげで庭はプチビュッフェの様子となっている。誰の顔も明るく、少しだけ日常から解放されたような空気が全体に漂っていた。何をぼーっとしてるんだ。自分も負けていられないな、と思いながら新しくワープして来たリーベに駆け寄った。白銀の髪に無表情が浮かんでいる……かのように見えるがリーベ検定準二級の俺には分かる。これはだいぶワクワクして来た顔だ。", "「リーベ！来てくれたんだね……いやその大荷物何？」", "「誰が何を好きなのか覚えてなくって……」", "「だからってデパートの店全部からお菓子買ってくるかな〜。でも気持ちが嬉しい、ありがとう！」", "俺は振り向いて「お菓子追加入りましたー！」", "と声を張り上げる。", "「わーい！」", "「ママありがとー！」", "「危ない響きやめろ〜！？」", "「いただきまーす！」", "と返ってくる声も華やいでいて。", "「うむ！これは一人では配り切れまい！お……私も手伝おう！」", "「あ、わ、私も……！包装取っていきますね、先輩！」", "「ローゼ、レナ、ありがとう〜！しかしすごい量だな……」", "「夜にはナイトも来るって。……張り切っていたから……余計だったらごめんなさい……」", "「あーしょんぼりしないで伝説様。私がそこの魔法少女過激派全肯定オタクに怒られるからやめて。責めてないよ、おかしなんていくらあっても嬉しいからさ。あ、ここ人足りてるし私リーべの分紅茶入れてくるね〜！」", "ジルコンからにっこりとした笑顔が返ってきた。ルビを振るなら「次はないぞ」。", "かわいいなあ(現実逃避)。ポットにお湯を入れて蒸らす。気付けば庭の一角にフォトスポットが出来ていた。表に出ていない薔薇を摘んでハートのリースを作ったらしい。もちろんバニーの仕業だ。何人もの魔法少女が犠牲になっているのを見届ける。なーむー。今日は本当に笑顔が多い。……いまいちノリ切れないのは、俺だけ。", "「シケた面しやがって、どうした」", "「……ギフト……」", "「嘘が下手なんだよお前は。あーそうじゃない。あいつらの前では取り繕えてる。安心しろ。まだ泣くな」", "「泣いてないよ、まだ」", "「秒読みじゃねえか」", "……誘った後、お茶会に来るかどうかは自分の意思だ。だから、ここの誰も彼女の死を知らない。", "「嫌なニュース見ちゃってさあ」", "「ふーん」", "「うん。あの子、強かったんだけどな。何が駄目だったのかな……」", "ギフトが、俺の手からティーカップとポットを奪っていく。頭を撫でる手は不器用で、そんなんで癒されてしまう自分の単純さが嫌になった。", "「どんな人でも、だめなときはだめで、それはどうしようもないの」", "母さんは泣きながらお酒を飲み、俺の体を抱き寄せた。やめてよって言うお年頃だったけど、母さんの涙に混乱していてそれどころじゃなかった。母さんを泣かせるものが許せなかった。", "「分かってるのよね、こっちもそんなの。わかってる！なのにどうしてかなあ、何度でもこの人だけはって思っちゃうんだよね……」", "その体温は、幼い俺の心臓を揺らし、今だに染みついている。", "「駄目だなあ、慣れないな、俺」", "「慣れんなそんなもん」", "今度は殴られた。痛い。", "「あんばー！一緒に撮ろうよー！」", "俺は笑顔を作る。優しくてお茶会の主で強く逞しいスパークアンバーになる。", "「やーだよー！！」", "ええー！と聞こえてくるバニーとエリアの悲鳴。それにひとしきり笑ってから、うそうそ、と言った。", "「じゃあ今日は映ろうかな。せっかくだしね」", "今度は歓声が上がる。そうだ、みんなだって俺だって例外じゃない。死神の鎌にはいつだって容赦がない。だから誰かのお願いも、俺のしたいことも、叶えられる内に叶えていかなきゃ。俺が死んだらどうなるだろう。去り行く者のエゴだけど、もし俺がいなくても今日みたいな特別な日を、笑って迎えてほしい。悲しみに歩みを止めないでほしい。でも、たまに思い出してほしい。……とにかく死なないことだ。でもそれとは別に、後悔は一つずつ片付けていかないとな。", "「ギフト、行こう」", "「絶対に嫌だ」", "帰ってきた声が頑なで、思わず俺は笑ってしまった。"]}
+  };
+  var readerEl = document.getElementById('reader');
+  var rdBody = document.getElementById('rdBody');
+  var rdTitle = document.getElementById('rdTitle');
+  var rdPageEl = document.getElementById('rdPage');
+  var rdFill = document.getElementById('rdFill');
+  var rdMeasure = document.getElementById('rdMeasure');
+  var rdBook = null, rdPages = [], rdPage = 0, rdFs = 17;
+  try{ rdFs = parseInt(localStorage.getItem('anthem_reader_fs') || '17', 10) || 17; }catch(e){}
+  function rdFits(arr){
+    rdMeasure.innerHTML = '';
+    for(var i = 0; i < arr.length; i++){
+      var p = document.createElement('p');
+      p.textContent = arr[i];
+      rdMeasure.appendChild(p);
+    }
+    return rdMeasure.scrollHeight <= rdMeasure.clientHeight + 2;
+  }
+  function rdPaginate(){
+    if(!rdBook || !rdBody){ return; }
+    var W = rdBody.clientWidth, H = rdBody.clientHeight;
+    if(W < 10 || H < 10){ return; }
+    rdMeasure.style.width = W + 'px';
+    rdMeasure.style.height = H + 'px';
+    rdMeasure.style.fontSize = rdFs + 'px';
+    rdPages = [];
+    var cur = [];
+    var paras = rdBook.paras;
+    for(var pi = 0; pi < paras.length; pi++){
+      var para = paras[pi];
+      if(rdFits(cur.concat([para]))){ cur.push(para); continue; }
+      if(cur.length){ rdPages.push(cur); cur = []; }
+      while(!rdFits([para])){
+        var lo = 1, hi = para.length, best = 1;
+        while(lo <= hi){
+          var mid = Math.floor((lo + hi) / 2);
+          if(rdFits([para.slice(0, mid)])){ best = mid; lo = mid + 1; } else { hi = mid - 1; }
+        }
+        rdPages.push([para.slice(0, best)]);
+        para = para.slice(best);
+      }
+      if(para){ cur = [para]; }
+    }
+    if(cur.length){ rdPages.push(cur); }
+  }
+  function rdShow(){
+    if(!rdPages.length){ rdPaginate(); }
+    if(!rdPages.length){ return; }
+    if(rdPage >= rdPages.length){ rdPage = rdPages.length - 1; }
+    if(rdPage < 0){ rdPage = 0; }
+    rdBody.innerHTML = '';
+    var view = document.createElement('div');
+    view.className = 'rdPageView';
+    view.style.fontSize = rdFs + 'px';
+    var arr = rdPages[rdPage] || [];
+    for(var i = 0; i < arr.length; i++){
+      var p = document.createElement('p');
+      p.textContent = arr[i];
+      view.appendChild(p);
+    }
+    rdBody.appendChild(view);
+    rdPageEl.textContent = (rdPage + 1) + ' / ' + rdPages.length;
+    rdFill.style.width = ((rdPage + 1) / rdPages.length * 100) + '%';
+    try{ localStorage.setItem('anthem_reader_pos_' + rdBook.id, String(rdPage)); }catch(e){}
+  }
+  function openReader(id){
+    var b = READER_BOOKS[id];
+    if(!b || !readerEl){ return; }
+    rdBook = b;
+    rdBook.id = id;
+    rdTitle.textContent = '『' + b.title + '』';
+    readerEl.classList.add('open');
+    document.body.classList.add('locked');
+    var saved = 0;
+    try{ saved = parseInt(localStorage.getItem('anthem_reader_pos_' + id) || '0', 10) || 0; }catch(e){}
+    rdPage = saved;
+    rdPages = [];
+    requestAnimationFrame(function(){ rdPaginate(); rdShow(); });
+  }
+  function closeReader(){
+    if(readerEl){ readerEl.classList.remove('open'); }
+    document.body.classList.remove('locked');
+  }
+  var rdCloseBtn = document.getElementById('rdClose');
+  if(rdCloseBtn){ rdCloseBtn.addEventListener('click', closeReader); }
+  var rdPrevBtn = document.getElementById('rdPrev');
+  if(rdPrevBtn){ rdPrevBtn.addEventListener('click', function(){ rdPage--; rdShow(); }); }
+  var rdNextBtn = document.getElementById('rdNext');
+  if(rdNextBtn){ rdNextBtn.addEventListener('click', function(){ rdPage++; rdShow(); }); }
+  function rdSetFs(d){
+    rdFs += d;
+    if(rdFs < 14){ rdFs = 14; }
+    if(rdFs > 22){ rdFs = 22; }
+    try{ localStorage.setItem('anthem_reader_fs', String(rdFs)); }catch(e){}
+    rdPaginate();
+    rdShow();
+  }
+  var rdFsMinusBtn = document.getElementById('rdFsMinus');
+  if(rdFsMinusBtn){ rdFsMinusBtn.addEventListener('click', function(){ rdSetFs(-1); }); }
+  var rdFsPlusBtn = document.getElementById('rdFsPlus');
+  if(rdFsPlusBtn){ rdFsPlusBtn.addEventListener('click', function(){ rdSetFs(1); }); }
+  if(rdBody){
+    rdBody.addEventListener('click', function(e){
+      var r = rdBody.getBoundingClientRect();
+      var x = (e.clientX - r.left) / r.width;
+      if(x > 0.58){ rdPage++; rdShow(); }
+      else if(x < 0.42){ rdPage--; rdShow(); }
+    });
+  }
+  var rdResizeTimer = null;
+  window.addEventListener('resize', function(){
+    if(!readerEl || !readerEl.classList.contains('open')){ return; }
+    clearTimeout(rdResizeTimer);
+    rdResizeTimer = setTimeout(function(){ rdPaginate(); rdShow(); }, 250);
+  });
+
+  var pdfLinks = document.querySelectorAll('.pdfLink');
+  function renderPdfLinks(){
+    for(var i = 0; i < pdfLinks.length; i++){
+      pdfLinks[i].classList.toggle('show', isPurchased(pdfLinks[i].getAttribute('data-for')));
+    }
+  }
+  renderPdfLinks();
   renderShop();
 
   // キャラ詳細ページ（カードをタップで開く）
@@ -1033,7 +1226,24 @@
     document.getElementById('cdGemName').textContent = card.querySelector('.gemName').textContent;
     document.getElementById('cdRealName').textContent = card.querySelector('.realName').textContent;
     document.getElementById('cdGem').textContent = card.querySelector('.gem').textContent;
-    document.getElementById('cdBody').innerHTML = CHAR_DETAILS[key];
+    var cdBodyEl = document.getElementById('cdBody');
+    cdBodyEl.innerHTML = CHAR_DETAILS[key];
+    var cdNameEl = document.getElementById('cdRealName');
+    var cdIconEl = document.getElementById('cdIcon');
+    if(FAMILY[key] && veilUnlocked[key]){
+      cdNameEl.classList.remove('veiled');
+      cdNameEl.onclick = null;
+      if(cdIconEl){ cdIconEl.classList.add('mono'); }
+      cdBodyEl.innerHTML = CHAR_DETAILS[key] + familyHTML(key);
+    } else if(FAMILY[key]){
+      cdNameEl.classList.add('veiled');
+      cdNameEl.onclick = function(){ openVeilWarn(key); };
+      if(cdIconEl){ cdIconEl.classList.remove('mono'); }
+    } else {
+      cdNameEl.classList.remove('veiled');
+      cdNameEl.onclick = null;
+      if(cdIconEl){ cdIconEl.classList.remove('mono'); }
+    }
     charDetail.classList.add('open');
     document.body.classList.add('locked');
     charDetail.querySelector('.cdPanel').scrollTop = 0;
@@ -1042,6 +1252,46 @@
     if(charDetail){ charDetail.classList.remove('open'); }
     document.body.classList.remove('locked');
   }
+  // 家庭環境（本名の偏光フィルターの奥）
+  var FAMILY = {
+    aine: ['ママの悪口ばっかりいうおばあちゃん。', '月に一度も帰ってきてくれないパパ。', '私が怒らせちゃうと物を投げてくるおじいちゃん。', 'それでも私、とっても幸せ。', 'みんなのことが大好きよ。', 'だってママが言ったもの。', '「教祖様が言ってたの。莉里はママを幸せにするために生まれてきたのよ」', '大好きな人を幸せにできて、私はいつも幸せなの。'],
+    area: ['5歳までのパパとママは幻だったの。', 'どうして私を幸せにしたの。', 'パパはラブホの会員証何枚持ってるの。', 'なんでそんなに若い女の子のブランドに詳しいの。', 'ママはなんでボランティアに行くの。', '炊き出しする前に私に弁当作ってよ。', '五百円玉じゃもうおにぎり二つしか買えないよ。', '家のことしないくせに私の服に文句言わないでよ。', 'あばずれでいいからこっち向かないで。', 'そばかすも一重もお前のせいで背負ってんの。', '公衆トイレで化粧してんの。', 'もうみんな嫌い。全員人類死んじゃえばいい。', '私も嫌い。私も死んで。おじさんに体晒してpaypay乞食することでしか承認欲求満たせない私が1番気持ち悪い。', 'なんで産んだ。なんで育てた。なんで誰も私を見ないの。', '死ね。', 'ああ、また菓子パン買わなきゃな。']
+  };
+  function familyHTML(key){
+    var ps = '';
+    for(var i = 0; i < FAMILY[key].length; i++){ ps += '<p>' + FAMILY[key][i] + '</p>'; }
+    return '<div class="cdFamily"><h4>家庭環境</h4>' + ps + '</div>';
+  }
+  var veilUnlocked = {};
+  var veilKey = null;
+  var veilWarn = document.getElementById('veilWarn');
+  var vwText = document.getElementById('vwText');
+  var vwChoices = document.getElementById('vwChoices');
+  function openVeilWarn(key){
+    veilKey = key;
+    vwText.textContent = 'Ignorance is bliss.';
+    vwText.classList.remove('tap');
+    vwText.onclick = null;
+    vwChoices.style.display = 'flex';
+    veilWarn.classList.add('open');
+  }
+  function closeVeilWarn(){ if(veilWarn){ veilWarn.classList.remove('open'); } }
+  var vwPeekBtn = document.getElementById('vwPeek');
+  if(vwPeekBtn){
+    vwPeekBtn.addEventListener('click', function(){
+      vwChoices.style.display = 'none';
+      vwText.textContent = "That's in bad taste!";
+      vwText.classList.add('tap');
+      vwText.onclick = function(){
+        if(veilKey){ veilUnlocked[veilKey] = true; }
+        closeVeilWarn();
+        var card = document.querySelector('.card[data-char="' + veilKey + '"]');
+        if(card){ openCharDetail(card); }
+      };
+    });
+  }
+  var vwBackBtn = document.getElementById('vwBack');
+  if(vwBackBtn){ vwBackBtn.addEventListener('click', closeVeilWarn); }
   var allCards = document.querySelectorAll('.card[data-char]');
   for(var ci = 0; ci < allCards.length; ci++){
     (function(card){
