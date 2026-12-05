@@ -194,7 +194,9 @@
   .shopAuthor{color:var(--muted);font-size:13px;margin-top:4px}
   .shopDesc{font-size:14px;color:#d8d5cb;margin-top:12px;line-height:1.9}
   .shopPrice{font-size:19px;color:var(--amber-soft);margin-top:14px;letter-spacing:.06em}
-  .dlBtn{display:inline-block;margin-top:14px;padding:10px 22px;border:1px solid var(--amber);color:var(--amber-soft);text-decoration:none;letter-spacing:.12em;font-size:14px}
+  .dlBtn{display:inline-block;margin-top:14px;padding:10px 22px;border:1px solid var(--amber);color:var(--amber-soft);text-decoration:none;letter-spacing:.12em;font-size:14px;background:none;cursor:pointer;font-family:inherit}
+  .buyBtn.owned{border-color:rgba(240,200,120,.4);color:#d8d5cb}
+  .shopNote{text-align:center;color:var(--muted);font-size:12.5px;letter-spacing:.06em;margin-bottom:26px}
   @media(max-width:560px){.shopItem{flex-direction:column;align-items:center;text-align:center}.shopCover{width:170px}}
 
   /* ---------- WAVEFORM ---------- */
@@ -454,7 +456,7 @@
     <div class="rule"></div>
     <div class="diaWallet">所持ダイヤ 💎 <span id="diaCount">0</span></div>
     <div class="gameBox">
-      <p class="gameDesc">現れる宝石をタップして、ダイヤを集めよう。制限時間は30秒。<br>汚泥に触れるとダイヤが減ってしまう。集めたダイヤはこのブラウザに保存されます。</p>
+      <p class="gameDesc">現れる宝石をタップして、ダイヤを集めよう。制限時間は30秒。<br>汚泥に触れるとダイヤが減ってしまう。時間が経つほど宝石は速く消え、汚泥も増えていく。集めたダイヤはこのブラウザに保存されます。</p>
       <div class="gameHud"><span>TIME <b id="gameTime">30</b></span><span>SCORE <b id="gameScore">0</b></span></div>
       <div id="gameField"></div>
       <button id="gameStart" type="button">ゲームスタート</button>
@@ -467,6 +469,7 @@
     <h2><span class="en">SHOP</span>ショップ</h2>
     <div class="rule"></div>
     <div class="diaWallet">所持ダイヤ 💎 <span id="shopDia">0</span></div>
+    <p class="shopNote">商品のダウンロードにはダイヤが必要です。ダイヤはミニゲームで集められます。購入済みの商品は、繰り返しダウンロードできます。</p>
     <div class="shopItem">
       <img class="shopCover" src="shop-aruiwa.jpg" alt="『あるいは人間的な』表紙">
       <div class="shopInfo">
@@ -474,7 +477,7 @@
         <div class="shopAuthor">作：仁階堂いづ</div>
         <p class="shopDesc">エルフィーナが主人公の小説。PDF形式／全39ページ。</p>
         <div class="shopPrice">💎1000</div>
-        <a class="dlBtn" href="aruiwa-ningenteki.pdf" download>ダウンロード（無料）</a>
+        <button type="button" class="dlBtn buyBtn" data-id="aruiwa" data-price="1000" data-href="aruiwa-ningenteki.pdf">購入してダウンロード 💎1000</button>
       </div>
     </div>
     <div class="shopItem">
@@ -484,7 +487,7 @@
         <div class="shopAuthor">作：仁階堂いづ</div>
         <p class="shopDesc">スパークアンバーが登場する長編小説。PDF形式／全90ページ。</p>
         <div class="shopPrice">💎1000</div>
-        <a class="dlBtn" href="noa-no-nozoru-yume.pdf" download>ダウンロード（無料）</a>
+        <button type="button" class="dlBtn buyBtn" data-id="noa" data-price="1000" data-href="noa-no-nozoru-yume.pdf">購入してダウンロード 💎1000</button>
       </div>
     </div>
     <div class="shopItem">
@@ -493,7 +496,7 @@
         <div class="shopTitle">スパークアンバーのオタク</div>
         <p class="shopDesc">スパークアンバーが登場する短編小説。PDF形式／全6ページ。</p>
         <div class="shopPrice">💎100</div>
-        <a class="dlBtn" href="sparkamber-no-otaku.pdf" download>ダウンロード（無料）</a>
+        <button type="button" class="dlBtn buyBtn" data-id="otaku" data-price="100" data-href="sparkamber-no-otaku.pdf">購入してダウンロード 💎100</button>
       </div>
     </div>
     <div class="shopItem">
@@ -503,7 +506,7 @@
         <div class="shopAuthor">作：仁階堂いづ</div>
         <p class="shopDesc">エリアとスパークアンバーが登場する短編小説。PDF形式／全7ページ。</p>
         <div class="shopPrice">💎100</div>
-        <a class="dlBtn" href="torunitawaranai.pdf" download>ダウンロード（無料）</a>
+        <button type="button" class="dlBtn buyBtn" data-id="toruni" data-price="100" data-href="torunitawaranai.pdf">購入してダウンロード 💎100</button>
       </div>
     </div>
   </section>
@@ -750,18 +753,27 @@
     {fill:'#f0a832', val:10, w:55},
     {fill:'#ff9ec6', val:20, w:20},
     {fill:'#bfe3ff', val:50, w:5},
-    {fill:'mud', val:-20, w:20}
+    {fill:'mud', val:-20, w:14}
   ];
+  function gProgress(){ return (30 - gTimeLeft) / 30; }
   function gPick(){
+    var p = gProgress();
+    var types = [
+      {fill:'#f0a832', val:10, w:55},
+      {fill:'#ff9ec6', val:20, w:20},
+      {fill:'#bfe3ff', val:50, w:5},
+      {fill:'mud', val:-20, w:14 + 20 * p}
+    ];
     var total = 0, i;
-    for(i = 0; i < GEM_TYPES.length; i++){ total += GEM_TYPES[i].w; }
+    for(i = 0; i < types.length; i++){ total += types[i].w; }
     var r = Math.random() * total;
-    for(i = 0; i < GEM_TYPES.length; i++){ r -= GEM_TYPES[i].w; if(r <= 0){ return GEM_TYPES[i]; } }
-    return GEM_TYPES[0];
+    for(i = 0; i < types.length; i++){ r -= types[i].w; if(r <= 0){ return types[i]; } }
+    return types[0];
   }
   function gSpawn(){
     if(!gPlaying || !gField){ return; }
     var t = gPick();
+    var lifeMs = Math.round(950 - 400 * gProgress());
     var el = document.createElement('button');
     el.type = 'button';
     el.className = 'gTarget' + (t.fill === 'mud' ? ' mud' : '');
@@ -775,7 +787,7 @@
       gone = true;
       el.classList.add('fade');
       setTimeout(function(){ if(el.parentNode){ el.parentNode.removeChild(el); } }, 260);
-    }, 950);
+    }, lifeMs);
     el.addEventListener('pointerdown', function(ev){
       if(gone || !gPlaying){ return; }
       gone = true;
@@ -795,13 +807,20 @@
     });
     gField.appendChild(el);
   }
+  function gSpawnLoop(){
+    if(!gPlaying){ return; }
+    gSpawn();
+    var delay = Math.round(620 - 320 * gProgress());
+    gSpawnTimer = setTimeout(gSpawnLoop, delay);
+  }
   function gEnd(){
     gPlaying = false;
-    clearInterval(gSpawnTimer);
+    clearTimeout(gSpawnTimer);
     clearInterval(gTickTimer);
     diaBalance += gScore;
     if(diaBalance < 0){ diaBalance = 0; }
     diaSave();
+    if(typeof renderShop === 'function'){ renderShop(); }
     if(gMsg){ gMsg.textContent = gScore + '💎 集めました。所持ダイヤは ' + diaBalance + '💎 です。'; }
     if(gStartBtn){ gStartBtn.disabled = false; gStartBtn.textContent = 'もう一度あそぶ'; }
     if(gField){
@@ -821,8 +840,7 @@
       if(gField){ gField.innerHTML = ''; }
       gStartBtn.disabled = true;
       gStartBtn.textContent = 'プレイ中…';
-      gSpawn();
-      gSpawnTimer = setInterval(gSpawn, 620);
+      gSpawnLoop();
       gTickTimer = setInterval(function(){
         gTimeLeft -= 1;
         if(gTimeLeft <= 0){
@@ -834,6 +852,79 @@
       }, 1000);
     });
   }
+
+  // ショップ：ダイヤで購入（購入済みはブラウザに保存）
+  var purKey = 'anthem_purchased';
+  var purchased = [];
+  try{ purchased = JSON.parse(localStorage.getItem(purKey) || '[]'); if(!Array.isArray(purchased)){ purchased = []; } }catch(e){ purchased = []; }
+  function purSave(){ try{ localStorage.setItem(purKey, JSON.stringify(purchased)); }catch(e){} }
+  function isPurchased(id){ return purchased.indexOf(id) >= 0; }
+  function doDownload(href){
+    var a = document.createElement('a');
+    a.href = href;
+    a.setAttribute('download', '');
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  }
+  var buyBtns = document.querySelectorAll('.buyBtn');
+  function renderShop(){
+    for(var i = 0; i < buyBtns.length; i++){
+      var b = buyBtns[i];
+      if(b.dataset.busy === '1'){ continue; }
+      var price = parseInt(b.dataset.price, 10) || 0;
+      if(isPurchased(b.dataset.id)){
+        b.textContent = 'ダウンロード（購入済み）';
+        b.classList.add('owned');
+      } else {
+        b.textContent = '購入してダウンロード 💎' + price;
+        b.classList.remove('owned');
+      }
+    }
+  }
+  function buyBtnFlash(b, text, ms){
+    b.dataset.busy = '1';
+    var old = b.textContent;
+    b.textContent = text;
+    setTimeout(function(){
+      b.dataset.busy = '';
+      renderShop();
+    }, ms);
+  }
+  for(var bi = 0; bi < buyBtns.length; bi++){
+    (function(b){
+      b.addEventListener('click', function(){
+        var id = b.dataset.id;
+        var price = parseInt(b.dataset.price, 10) || 0;
+        var href = b.dataset.href;
+        if(isPurchased(id)){ doDownload(href); return; }
+        if(b.dataset.confirm === '1'){
+          b.dataset.confirm = '';
+          diaBalance -= price;
+          if(diaBalance < 0){ diaBalance = 0; }
+          purchased.push(id);
+          purSave();
+          diaSave();
+          renderShop();
+          doDownload(href);
+          return;
+        }
+        if(diaBalance >= price){
+          b.dataset.confirm = '1';
+          b.dataset.busy = '1';
+          b.textContent = '本当に購入する？ 💎' + price;
+          setTimeout(function(){
+            b.dataset.confirm = '';
+            b.dataset.busy = '';
+            renderShop();
+          }, 3500);
+        } else {
+          buyBtnFlash(b, 'ダイヤが足りない（あと ' + (price - diaBalance) + '💎）', 2600);
+        }
+      });
+    })(buyBtns[bi]);
+  }
+  renderShop();
 </script>
 </body>
 </html>
