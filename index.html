@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>宝石のアンセム</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Jost:wght@300;400&family=Zen+Old+Mincho:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0b0b14; --bg2:#12121f; --ink:#e8e6df; --muted:#9a97a8;
+    --amber:#f0a832; --amber-soft:#ffcf7d; --line:#2a2a3d;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--ink);font-family:"Hiragino Mincho ProN","Yu Mincho",serif;line-height:1.9;overflow-x:hidden}
+  body.locked{overflow:hidden}
+
+  /* ---------- INTRO ---------- */
+  #intro{position:fixed;inset:0;background:#07070d url('bg.jpg') center/cover no-repeat;z-index:100;display:flex;align-items:center;justify-content:center;transition:opacity 1.2s ease}
+  #intro.gone{opacity:0;pointer-events:none}
+  #introCore{text-align:center;transition:opacity .8s ease}
+  #introCore.gone{opacity:0}
+  .gemStage{position:relative;width:240px;height:240px;margin:0 auto}
+  .gemStage svg.ring{position:absolute;inset:0;transform:rotate(-90deg)}
+  .gemStage svg.ring circle{fill:none;stroke:#8f8fa3;stroke-width:1;stroke-dasharray:565.5;stroke-dashoffset:565.5;animation:draw 3.6s ease forwards .4s}
+  @keyframes draw{to{stroke-dashoffset:0}}
+  .gemCenter{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+  .gemCenter img{width:150px;filter:drop-shadow(0 0 18px rgba(240,180,90,.5));animation:gemPulse 3.2s ease-in-out infinite}
+  @keyframes gemPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
+  #connect{margin-top:34px;color:#8a8a99;font-family:Georgia,serif;letter-spacing:.55em;text-indent:.55em;font-size:15px;opacity:0;transition:opacity 1.4s ease;cursor:default;user-select:none}
+  #connect.show{opacity:1;cursor:pointer}
+  #connect.show:hover{color:#c9c9d6}
+  #introLogo{position:absolute;top:0;left:0;right:0;text-align:center;padding:0 10px;transform:translateY(-110%);transition:transform 1.6s cubic-bezier(.22,.9,.3,1)}
+  #introLogo.drop{transform:translateY(16vh)}
+  #introLogo .logoTitle{font-size:clamp(30px,7vw,54px);letter-spacing:.28em;text-indent:.28em;color:var(--ink);text-shadow:0 0 26px rgba(240,200,120,.35)}
+  #introLogo .logoSub{margin-top:10px;color:var(--muted);font-size:13px;letter-spacing:.34em;text-indent:.34em}
+
+  /* ---------- LOGO FRAME ---------- */
+  .logoTitle{font-family:"Zen Old Mincho","Hiragino Mincho ProN",serif;font-weight:400}
+  .logoSub{font-family:"Cinzel",Georgia,serif;font-weight:500;color:var(--muted);font-size:13px;letter-spacing:.34em;text-indent:.34em;margin-top:10px;text-align:center}
+  .logoFrame{position:relative;display:inline-block;max-width:94vw;padding:30px clamp(16px,6vw,52px) 26px;border:1px solid rgba(240,200,120,.6)}
+  .logoFrame::before{content:"";position:absolute;inset:5px;border:1px solid rgba(240,200,120,.28);pointer-events:none}
+  .logoFrame .corner{position:absolute;width:13px;height:13px;background:var(--bg);border:1px solid rgba(240,200,120,.85);transform:rotate(45deg)}
+  .logoFrame .corner.tl{top:-7px;left:-7px}
+  .logoFrame .corner.tr{top:-7px;right:-7px}
+  .logoFrame .corner.bl{bottom:-7px;left:-7px}
+  .logoFrame .corner.br{bottom:-7px;right:-7px}
+  .logoFrame .dia{position:absolute;left:50%;width:9px;height:9px;background:var(--amber);transform:translateX(-50%) rotate(45deg);box-shadow:0 0 10px rgba(240,168,50,.7)}
+  .logoFrame .dia.top{top:-5px}
+  .logoFrame .dia.bottom{bottom:-5px}
+
+  /* ---------- MAIN ---------- */
+  main{opacity:0;transition:opacity 1.2s ease}
+  main.show{opacity:1}
+  .hero{min-height:92vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:130px 20px 40px;background:linear-gradient(rgba(7,7,13,.45),rgba(11,11,20,.92)),url('bg.jpg') center/cover no-repeat}
+  .hero .logoTitle{font-size:clamp(34px,8vw,62px);letter-spacing:.3em;text-indent:.3em;text-shadow:0 0 30px rgba(240,200,120,.3)}
+  .hero .logoFrame{margin-top:44px}
+  .hero .tagline{margin-top:26px;color:#ffffff;font-size:clamp(14px,3.4vw,19px);letter-spacing:.22em}
+  .hero .tagline::before{content:"";display:inline-block;width:2.4em;height:1px;background:#ffffff;vertical-align:middle;margin-right:.7em;opacity:.9}
+  .hero .author{margin-top:14px;color:var(--muted);font-size:13px;letter-spacing:.2em}
+  .hero .lead{margin-top:44px;max-width:640px;color:#cfccc2;font-size:15px}
+  nav{display:flex;gap:34px;justify-content:center;flex-wrap:wrap;margin-top:56px}
+  nav a{color:var(--muted);text-decoration:none;font-family:Georgia,serif;letter-spacing:.3em;font-size:13px}
+  nav a:hover{color:var(--amber-soft)}
+
+  /* ---------- CAROUSEL ---------- */
+  .carousel{margin-top:48px;width:min(680px,92vw)}
+  .carousel .track{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;border-radius:6px;scrollbar-width:none}
+  .carousel .track::-webkit-scrollbar{display:none}
+  .carousel .slide{flex:0 0 100%;scroll-snap-align:center;border:1px solid rgba(240,200,120,.3);border-radius:6px;overflow:hidden;line-height:0}
+  .carousel .slide img{width:100%;height:min(360px,60vw);object-fit:cover;display:block}
+  .carousel .slide .ph{color:var(--muted);font-size:13px;letter-spacing:.3em}
+  .carousel .dots{display:flex;gap:9px;justify-content:center;margin-top:14px}
+  .carousel .dots span{width:7px;height:7px;border-radius:50%;background:#45455e;transition:background .3s ease}
+  .carousel .dots span.on{background:var(--amber)}
+
+  /* ---------- SITE OVERVIEW (menu form) ---------- */
+  .siteOverview{margin-top:54px;width:min(680px,92vw);text-align:left}
+  .siteOverview a{display:flex;align-items:baseline;gap:20px;padding:11px 4px 9px;border-bottom:1px solid rgba(240,200,120,.55);text-decoration:none}
+  .siteOverview .ovName{font-family:"Jost","Hiragino Kaku Gothic ProN",sans-serif;font-weight:300;font-size:12.5px;letter-spacing:.34em;color:#c5c0d4;white-space:nowrap;text-transform:uppercase}
+  .siteOverview .ovDesc{font-family:"Hiragino Kaku Gothic ProN",sans-serif;font-size:11.5px;color:var(--muted);letter-spacing:.06em}
+  .siteOverview a:hover .ovName{color:#ffffff}
+  @media (max-width:560px){.siteOverview a{gap:12px}.siteOverview .ovName{font-size:11px;letter-spacing:.24em}.siteOverview .ovDesc{font-size:10.5px}}
+  section{max-width:880px;margin:0 auto;padding:90px 22px 10px}
+  h2{font-size:24px;letter-spacing:.3em;text-align:center;margin-bottom:8px}
+  h2 .en{display:block;font-family:Georgia,serif;font-size:11px;color:var(--muted);letter-spacing:.5em;margin-bottom:10px}
+  .rule{width:56px;height:1px;background:var(--amber);margin:22px auto 40px;opacity:.7}
+  h3{font-size:17px;letter-spacing:.14em;color:var(--amber-soft);margin:34px 0 10px}
+  p{font-size:15px;color:#d8d5cb}
+  ul{list-style:none}
+  ul li{font-size:15px;color:#d8d5cb;padding-left:1.2em;text-indent:-1.2em;margin-bottom:6px}
+  ul li::before{content:"— ";color:var(--amber)}
+  .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:18px;margin-top:10px}
+  .card{border:1px solid var(--line);background:var(--bg2);padding:22px 20px;border-radius:4px;position:relative;overflow:hidden;cursor:pointer}
+  .ripple{position:absolute;border:1.5px solid rgba(255,222,170,.8);border-radius:50%;transform:translate(-50%,-50%);pointer-events:none;width:14px;height:14px;opacity:.95;animation:rip 1.2s ease-out forwards}
+  @keyframes rip{to{width:360px;height:360px;opacity:0}}
+  .card .icon{width:64px;height:64px;border-radius:50%;object-fit:cover;border:1px solid rgba(240,200,120,.45);margin-bottom:12px;display:block}
+  .card .gemName{font-size:18px;letter-spacing:.12em}
+  .card .realName{color:var(--muted);font-size:13px;margin-top:2px}
+  .card .gem{margin-top:12px;font-size:13px;color:var(--amber-soft);letter-spacing:.1em}
+  .card .desc{margin-top:8px;font-size:13.5px;color:#cfccc2;line-height:1.8}
+  .musicBox{border:1px solid var(--line);background:var(--bg2);border-radius:4px;padding:30px 26px;text-align:center}
+  .musicBox .songTitle{font-family:Georgia,serif;font-size:26px;letter-spacing:.24em}
+  .musicBox .songNote{color:var(--muted);font-size:13px;margin-top:6px}
+  audio{width:100%;max-width:440px;margin-top:22px}
+  .lyrics{margin-top:36px;text-align:left;white-space:pre-wrap;font-size:14.5px;color:#d8d5cb;line-height:2.05}
+  footer{text-align:center;color:var(--muted);font-size:12px;letter-spacing:.2em;padding:70px 20px 30px}
+
+  /* ---------- MENU BAR ---------- */
+  #menuBar{position:fixed;top:0;left:0;right:0;z-index:90;display:flex;align-items:center;gap:26px;padding:13px 26px;background:rgba(8,8,16,.82);backdrop-filter:blur(8px);border-bottom:1px solid rgba(240,200,120,.25);transform:translateX(-102%);opacity:0;transition:transform .8s cubic-bezier(.22,.9,.3,1),opacity .8s ease}
+  #menuBar.visible{transform:translateX(0);opacity:1}
+  #menuBar .miniLogo{font-family:"Zen Old Mincho",serif;font-size:15px;letter-spacing:.24em;color:var(--ink);white-space:nowrap}
+  #menuBar .menuItems{display:flex;gap:30px;overflow-x:auto;scrollbar-width:none}
+  #menuBar .menuItems::-webkit-scrollbar{display:none}
+  #menuBar .menuItems a{font-family:"Zen Old Mincho","Hiragino Mincho ProN",serif;font-weight:400;color:#d8d5cb;text-decoration:none;font-size:14.5px;letter-spacing:.3em;white-space:nowrap;padding-bottom:5px;border-bottom:1px solid rgba(240,200,120,.55);transition:color .3s ease,border-color .3s ease}
+  #menuBar .menuItems a:hover{color:var(--amber-soft);border-bottom-color:var(--amber)}
+  .newsItem{display:flex;gap:20px;border-bottom:1px solid var(--line);padding:14px 4px;font-size:14.5px}
+  .newsItem .date{color:var(--muted);font-family:Georgia,serif;letter-spacing:.12em;white-space:nowrap}
+  .comingSoon{text-align:center;color:var(--muted);font-size:14px;letter-spacing:.24em;padding:26px 0 8px}
+
+  /* ---------- HIDDEN ---------- */
+  #deepScroll{height:170vh;position:relative}
+  #deepScroll .hint{position:sticky;top:44vh;text-align:center;color:#3d3d52;font-size:13px;letter-spacing:.4em;text-indent:.4em}
+  #broochZone{min-height:80vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 20px}
+  #brooch{opacity:0;transform:translateY(24px);transition:opacity 1.6s ease,transform 1.6s ease;cursor:pointer;background:none;border:none}
+  #brooch.show{opacity:1;transform:translateY(0)}
+  #brooch svg{filter:drop-shadow(0 0 22px rgba(240,168,50,.45))}
+  #brooch .crack{stroke:#5a3a08;stroke-width:2;fill:none;stroke-dasharray:120;stroke-dashoffset:120}
+  #brooch.breaking .crack{animation:crackIn .7s ease forwards}
+  @keyframes crackIn{to{stroke-dashoffset:0}}
+  #brooch.broken{animation:broochFade 1.4s ease forwards .8s}
+  @keyframes broochFade{to{opacity:0;transform:translateY(10px) scale(.96)}}
+  #hiddenPage{max-width:760px;margin:0 auto;padding:10px 22px 110px;display:none}
+  #hiddenPage.open{display:block;animation:fadeUp 1.6s ease}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+  #hiddenPage h2{color:var(--amber-soft)}
+  .warn{text-align:center;color:var(--muted);font-size:13px;margin-bottom:40px;letter-spacing:.14em}
+</style>
+</head>
+<body class="locked">
+
+<!-- INTRO -->
+<div id="intro">
+  <div id="introLogo">
+    <div class="logoFrame">
+      <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
+      <span class="dia top"></span><span class="dia bottom"></span>
+      <div class="logoTitle">宝石のアンセム</div>
+      <div class="logoSub">— ANTHEM OF GEMS —</div>
+    </div>
+  </div>
+  <div id="introCore">
+    <div class="gemStage">
+      <svg class="ring" viewBox="0 0 240 240"><circle cx="120" cy="120" r="90"/></svg>
+      <div class="gemCenter">
+        <img src="orange.png" alt="琥珀色の宝石">
+      </div>
+    </div>
+    <div id="connect">connect</div>
+  </div>
+</div>
+
+<main id="main">
+  <!-- MENU BAR -->
+  <div id="menuBar">
+    <div class="miniLogo">宝石のアンセム</div>
+    <div class="menuItems">
+      <a href="#news">ニュース</a>
+      <a href="#story">ストーリー</a>
+      <a href="#characters">キャラクター</a>
+      <a href="#world">世界観</a>
+      <a href="#gallery">ギャラリー</a>
+      <a href="#shop">ショップ</a>
+    </div>
+  </div>
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="logoFrame">
+      <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
+      <span class="dia top"></span><span class="dia bottom"></span>
+      <div class="logoTitle">宝石のアンセム</div>
+      <div class="logoSub">— ANTHEM OF GEMS —</div>
+    </div>
+    <div class="tagline">君の明日を横で見たい。</div>
+    <div class="author">作：おしまいだらけ！</div>
+    <p class="lead">地球から宝石を授けられた人間は「魔法少女」に変身し、人間を食べる宇宙侵略者「汚泥」と戦う。男性も魔法少女になれる。一度変身した者は、その時点の身体年齢で成長が止まる。これは、失った人を想いながら戦い続ける魔法少女たちの物語。</p>
+    <div class="carousel" id="carousel">
+      <div class="track" id="carouselTrack">
+        <div class="slide"><img src="slide1.jpg" alt="『宝石のアンセム』イラスト1"></div>
+        <div class="slide"><img src="slide2.jpg" alt="『宝石のアンセム』イラスト2"></div>
+        <div class="slide"><img src="slide3.jpg" alt="『宝石のアンセム』イラスト3"></div>
+        <div class="slide"><img src="slide4.jpg" alt="『宝石のアンセム』イラスト4"></div>
+      </div>
+      <div class="dots" id="carouselDots"><span class="on"></span><span></span><span></span><span></span></div>
+    </div>
+    <div class="siteOverview">
+      <a href="#news"><span class="ovName">News</span><span class="ovDesc">『宝石のアンセム』からの最新のお知らせ</span></a>
+      <a href="#story"><span class="ovName">Story</span><span class="ovDesc">失った人を想いながら戦い続ける、魔法少女たちの物語</span></a>
+      <a href="#characters"><span class="ovName">Characters</span><span class="ovDesc">宝石に選ばれた魔法少女たちの紹介</span></a>
+      <a href="#world"><span class="ovName">World</span><span class="ovDesc">宝石と魔法少女、そして人喰いの侵略者「汚泥」について</span></a>
+      <a href="#gallery"><span class="ovName">Gallery</span><span class="ovDesc">作品イラストの展示室（準備中）</span></a>
+      <a href="#shop"><span class="ovName">Shop</span><span class="ovDesc">グッズのお知らせ（準備中）</span></a>
+    </div>
+  </div>
+
+  <!-- NEWS -->
+  <section id="news">
+    <h2><span class="en">NEWS</span>ニュース</h2>
+    <div class="rule"></div>
+    <div class="newsItem"><span class="date">2026.12</span><span>『宝石のアンセム』公式サイトがオープンしました。</span></div>
+  </section>
+
+  <!-- STORY -->
+  <section id="story">
+    <h2><span class="en">STORY</span>ストーリー</h2>
+    <div class="rule"></div>
+    <p>ある日、地球は眠っている人間の枕元に宝石を置く。選ばれた者は「魔法少女」に変身し、人間を食べる宇宙侵略者「汚泥」と戦う力を得る。男性も魔法少女になれる。その代わり、一度変身した者の身体は、その時点の年齢で成長を止める。</p>
+    <p style="margin-top:14px">新人魔法少女の6割が1年以内に死ぬ世界で、それでも戦い続ける者たちがいる。正義のためではない。失った人を想いながら、明日を横で見ていたいから。これは、彼女たち彼たちのアンセム——意思の歌。</p>
+  </section>
+
+  <!-- WORLD -->
+  <section id="world">
+    <h2><span class="en">WORLD</span>世界観</h2>
+    <div class="rule"></div>
+    <h3>宝石と魔法少女</h3>
+    <ul>
+      <li>地球が、眠っている人間の枕元に宝石を置く。対象は27歳未満の男女からランダムに選ばれる。</li>
+      <li>宝石に触れると、自分がどんな魔法を使う魔法少女になるか、一度変身すると不老になることを直感する。</li>
+      <li>宝石を授かっても変身は任意。力を使わずに日常を送ることも選べる。</li>
+      <li>変身後に止まるのは身体の成長。新人魔法少女の6割が、1年以内に死亡する。</li>
+    </ul>
+    <h3>汚泥</h3>
+    <ul>
+      <li>花をモチーフとする、人喰いの宇宙侵略者。</li>
+      <li>深海にいる母体が子を産み続ける。子は1体で自衛隊一個小隊に相当する戦力を持ち、群れをなす。</li>
+      <li>寿命は11年。単体生殖が可能。人間も、本人の合意があれば汚泥になれる。</li>
+    </ul>
+  </section>
+
+  <!-- CHARACTERS -->
+  <section id="characters">
+    <h2><span class="en">CHARACTERS</span>キャラクター</h2>
+    <div class="rule"></div>
+    <div class="cards">
+      <div class="card"><img class="icon" src="icon-amber.jpg" alt="スパークアンバーのアイコン"><div class="gemName">スパークアンバー</div><div class="realName">関野褒（せきの ほう）</div><div class="gem">琥珀 ／ 雷と眠りの魔法</div><p class="desc">通り名は「怒れる姉」。14歳でデビューした男性の魔法少女。アイネの志を継ぎ、毎週金曜に魔法少女のお茶会を主催する。「魔法少女が1人にならない世界」を目指す。</p></div>
+      <div class="card"><img class="icon" src="icon-aine.jpg" alt="アイネのアイコン"><div class="gemName">アイネ</div><div class="realName">市ノ瀬莉里（いちのせ りり）</div><div class="gem">ダイヤモンド</div><p class="desc">アンバーの最初の師匠。「誰より無垢で、誰より優しく、誰より壊れやすく、誰より強く、誰より愛情深い」。</p></div>
+      <div class="card"><img class="icon" src="icon-rubedo.jpg" alt="ルベドラルゴンのアイコン"><div class="gemName">ルベドラルゴン</div><div class="realName">—</div><div class="gem">カーネリアン ／ 炎</div><p class="desc">魔法少女歴42年、58歳。40年以上戦う最上位級の魔法少女。豪快、好戦的、自由奔放。アンバーの二人目の師匠。</p></div>
+      <div class="card"><img class="icon" src="icon-gluttony.jpg" alt="ダークグラトニーのアイコン"><div class="gemName">ダークグラトニー</div><div class="realName">—</div><div class="gem">ブラックダイヤモンド</div><p class="desc">19歳女性。アンバーの元相棒。白い軍服風の服に黒い髪。</p></div>
+      <div class="card"><img class="icon" src="icon-area.jpg" alt="エリアのアイコン"><div class="gemName">エリア</div><div class="realName">琴吹ほとり（ことぶき ほとり）</div><div class="gem">スフェーン ／ 風</div><p class="desc">17歳の女子高生。通り名は「照らし出す新緑」。SNSではいつも笑顔でキラキラした魔法少女として発信する。人の嘘が分かる。</p></div>
+      <div class="card"><img class="icon" src="icon-okina.jpg" alt="オキナのアイコン"><div class="gemName">オキナ</div><div class="realName">—</div><div class="gem">グレームーンストーン</div><p class="desc">27歳女性。穏やかでおっとりと微笑む。「この子の未来を守りたい」「絶対に帰る」と決意して戦う。衣装は雛祭り・菱餅モチーフ。</p></div>
+      <div class="card"><img class="icon" src="icon-hatti.jpg" alt="ハティ・バレンタインのアイコン"><div class="gemName">ハティ・バレンタイン</div><div class="realName">雛桔百鹿（ひなきく ももか）</div><div class="gem">ピンクダイヤモンド</div><p class="desc">18歳女性、魔法少女3年目。通り名は「簒奪者」。快活で感情豊か。「はっは！うちに任せて！」</p></div>
+      <div class="card"><div class="gemName">エルフィーナ</div><div class="realName">フィーナ</div><div class="gem">支援役</div><p class="desc">味方の士気と火力を上げる支援役。世間から「ジャンヌ」などと呼ばれていた。相棒はリーラネイル。</p></div>
+      <div class="card"><img class="icon" src="icon-fen.jpg" alt="フェン＝ミッドナイトのアイコン"><div class="gemName">フェン＝ミッドナイト</div><div class="realName">初名楽愛（はつな らあ）</div><div class="gem">ターコイズ</div><p class="desc">17歳女性。魔法少女オタクで語り出すと長い。作者いわく「愉快なキャラ」。</p></div>
+      <div class="card"><img class="icon" src="icon-fortune.jpg" alt="フォーチュンクラバのアイコン"><div class="gemName">フォーチュンクラバ</div><div class="realName">初名穂希（はつな ほき）</div><div class="gem">パパラチアサファイア</div><p class="desc">14歳女性。老舗の花屋の娘で、花をこよなく愛する。語尾は「〜なの」。フェンとは親戚。</p></div>
+      <div class="card"><img class="icon" src="icon-mutante.jpg" alt="ミュータンテリカルのアイコン"><div class="gemName">ミュータンテリカル</div><div class="realName">―</div><div class="gem">シトリン</div><p class="desc">アンバーの熱心なファンだった。</p></div>
+    </div>
+  </section>
+
+  <!-- GALLERY -->
+  <section id="gallery">
+    <h2><span class="en">GALLERY</span>ギャラリー</h2>
+    <div class="rule"></div>
+    <p class="comingSoon">— 準備中 —</p>
+  </section>
+
+  <!-- MUSIC -->
+  <section id="music">
+    <h2><span class="en">MUSIC</span>主題歌</h2>
+    <div class="rule"></div>
+    <div class="musicBox">
+      <div class="songTitle">resonance</div>
+      <div class="songNote">作詞：おしまいだらけ！</div>
+      <audio controls preload="metadata" src="resonance.mp3"></audio>
+    </div>
+    <div class="lyrics">永らえたい　愛していたい　君とまだいたい
+意思がエゴ書きなぞる僕の天命
+
+Aメロ
+
+君はたぶん変わんないけれど
+立ち止まることが少し増えたよ
+星屑煌めくあの夜の意味を
+僕らの出会いは何だったんだろう
+
+君はたぶん変わんないけれど
+また何度目かの夏が訪れた
+焼けつく炎を燃える衝動を
+超えて君の手を取るだろう
+
+Bメロ
+
+1人では生きられない人
+1人しか生きられない人
+淘汰なんて受け入れず
+脈打つ限り戦い続ける
+
+サビ
+
+愛を！　掲げて穿つ戦線
+自我をぶっぱなし押し通れ
+何も正義のためなんかじゃなくて
+世界全部気に入らないんだ！
+
+永らえたい　愛していたい　君とまだいたい
+意思が泥掴み叫ぶ僕の延命
+
+Aメロ
+
+僕はきっと変わってくけれど
+収まらない曇り陰をどうしよう
+乾いた心を埋めたその意味を
+何度も考えてまた動揺
+
+僕はきっと変わってくけれど
+忘れられない君の描いた航路
+僕らが夢見た未来は明るくて
+覚めた後に残ったのはイルミ
+
+Bメロ
+
+「2人」を見つけられた人
+「2人」を見失った人
+犠牲をチップと呼ぶならば
+諦めなどしない戦い続ける
+
+サビ
+
+解放！　夢見て壊す円環
+希望だけ持って起き上がれ
+何も終わってないまだ終わらせない
+砕け心力尽きるまで！
+
+まだ足りない　追いつきたい　君と叶えたい
+意思で泥を踏み叫ぶ　僕の喘鳴
+
+Cメロ
+
+永らえたい　愛していたい　君とまだいたい
+君と見る景色が好きだった
+永らえたい　愛していたい　君とまだいたい
+君と見た景色がこんなにも　好きだ　嗚呼
+
+ラスサビ
+
+愛を！　掲げて穿つ戦線
+自我をぶっぱなし押し通れ
+何も正義のためなんかじゃなくて
+世界全部気に入らないんだ！
+
+永らえたい　愛していたい　君とまだいたい
+意思が泥掴み叫ぶ僕のアンセム</div>
+  </section>
+
+  <!-- SHOP -->
+  <section id="shop">
+    <h2><span class="en">SHOP</span>ショップ</h2>
+    <div class="rule"></div>
+    <p class="comingSoon">— 準備中 —</p>
+  </section>
+
+  <footer>宝石のアンセム ／ おしまいだらけ！</footer>
+
+  <!-- HIDDEN -->
+  <div id="deepScroll"><div class="hint">— scroll —</div></div>
+  <div id="broochZone">
+    <button id="brooch" aria-label="琥珀色のハートのブローチ">
+      <svg width="120" height="120" viewBox="0 0 120 120">
+        <defs>
+          <linearGradient id="amberGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#ffd98c"/><stop offset=".5" stop-color="#f0a832"/>
+            <stop offset="1" stop-color="#b96f14"/>
+          </linearGradient>
+        </defs>
+        <path d="M60 104 C30 82 16 62 16 42 C16 26 28 16 42 16 C52 16 58 22 60 28 C62 22 68 16 78 16 C92 16 104 26 104 42 C104 62 90 82 60 104 Z" fill="url(#amberGrad)" stroke="#ffe1a3" stroke-width="1.6"/>
+        <path class="crack" d="M60 28 L54 48 L66 60 L56 78 L62 96"/>
+        <path class="crack" d="M54 48 L38 54"/>
+        <path class="crack" d="M66 60 L84 66"/>
+      </svg>
+    </button>
+  </div>
+
+  <div id="hiddenPage">
+    <h2><span class="en">EPILOGUE</span>結末</h2>
+    <div class="rule"></div>
+    <p class="warn">※ ここから先は、物語の核心に触れる記録です。</p>
+    <h3>アイネの死</h3>
+    <p>アイネは、アイネの恋人との子を強制的に堕胎させられた衝撃に加え、アンバーや恋人も死にうる現実に耐えられず、自ら命を絶った（20歳没）。アンバーは彼女の志を継いでお茶会と孤立防止の活動を始め、恋人は遺書を読んで変身した。</p>
+    <h3>スパークアンバーの死</h3>
+    <p>魔法少女の正体が人間だと世間に露見した結果、関野褒は汚泥の群れに囲まれ、集団で襲われて死亡した（享年19歳、魔法少女歴4年半）。アイネの恋人はその現場にいた。</p>
+    <h3>ダークグラトニー</h3>
+    <p>アンバーの元相棒。アンバーに恋心を告白し、一緒に魔法少女を辞めることを望んだが、拒まれて激しい憎しみを抱く。</p>
+    <h3>エルフィーナとリーラネイル</h3>
+    <p>リーラが汚泥になる場面にフィーナは間に合わない。最後の戦いで、汚泥の身体と友人の身体を切り分けられず、「この化物を、この友人を」と呼ぶ。</p>
+    <h3>エリアとバニー</h3>
+    <p>人をうっすら嫌っていたほとりが初めて好きになれた相手、バニーは亡くなる。</p>
+  </div>
+</main>
+
+<script>
+  var connect = document.getElementById('connect');
+  var intro = document.getElementById('intro');
+  var introCore = document.getElementById('introCore');
+  var introLogo = document.getElementById('introLogo');
+  var main = document.getElementById('main');
+  setTimeout(function(){ connect.classList.add('show'); }, 4300);
+  connect.addEventListener('click', function(){
+    if(!connect.classList.contains('show')) return;
+    introCore.classList.add('gone');
+    introLogo.classList.add('drop');
+    setTimeout(function(){
+      intro.classList.add('gone');
+      main.classList.add('show');
+      document.body.classList.remove('locked');
+      window.scrollTo(0,0);
+    }, 2100);
+  });
+
+  var cTrack = document.getElementById('carouselTrack');
+  var cDots = document.getElementById('carouselDots').children;
+  cTrack.addEventListener('scroll', function(){
+    var i = Math.round(cTrack.scrollLeft / cTrack.clientWidth);
+    for(var j=0;j<cDots.length;j++){ cDots[j].classList.toggle('on', j===i); }
+  }, {passive:true});
+
+  // 水に触ったような音（Web Audioで生成、ファイル不要）
+  var audioCtx = null;
+  function droplet(){
+    try{
+      if(!audioCtx){ audioCtx = new (window.AudioContext || window.webkitAudioContext)(); }
+      if(audioCtx.state === 'suspended'){ audioCtx.resume(); }
+      var t = audioCtx.currentTime;
+      var osc = audioCtx.createOscillator();
+      var gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(840, t);
+      osc.frequency.exponentialRampToValueAtTime(240, t + 0.16);
+      gain.gain.setValueAtTime(0.0001, t);
+      gain.gain.exponentialRampToValueAtTime(0.12, t + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.28);
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      osc.start(t); osc.stop(t + 0.3);
+    }catch(e){}
+  }
+  document.addEventListener('pointerdown', function(e){
+    if(e.target.closest('a, button, #connect, .card')){ droplet(); }
+  });
+
+  // キャラカードの波紋（細い円の重なり）
+  document.querySelectorAll('.card').forEach(function(card){
+    card.addEventListener('pointerdown', function(e){
+      var rect = card.getBoundingClientRect();
+      var x = e.clientX - rect.left, y = e.clientY - rect.top;
+      for(var i=0;i<3;i++){
+        var ring = document.createElement('span');
+        ring.className = 'ripple';
+        ring.style.left = x + 'px';
+        ring.style.top = y + 'px';
+        ring.style.animationDelay = (i * 0.16) + 's';
+        card.appendChild(ring);
+        (function(el){ setTimeout(function(){ el.remove(); }, 1700); })(ring);
+      }
+    });
+  });
+
+  var menuBar = document.getElementById('menuBar');
+  window.addEventListener('scroll', function(){
+    if(window.scrollY > 140){ menuBar.classList.add('visible'); }
+    else{ menuBar.classList.remove('visible'); }
+  }, {passive:true});
+
+  var brooch = document.getElementById('brooch');
+  var hiddenPage = document.getElementById('hiddenPage');
+  var broochObserver = new IntersectionObserver(function(entries){
+    entries.forEach(function(e){ if(e.isIntersecting){ brooch.classList.add('show'); } });
+  }, {threshold: 0.4});
+  broochObserver.observe(brooch);
+  brooch.addEventListener('click', function(){
+    if(brooch.classList.contains('breaking')) return;
+    brooch.classList.add('breaking');
+    setTimeout(function(){
+      brooch.classList.add('broken');
+      hiddenPage.classList.add('open');
+      setTimeout(function(){ hiddenPage.scrollIntoView({behavior:'smooth', block:'start'}); }, 500);
+    }, 750);
+  });
+</script>
+</body>
+</html>
