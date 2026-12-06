@@ -25,15 +25,18 @@
   #introCore.gone{opacity:0}
   .gemStage{position:relative;width:240px;height:240px;margin:0 auto}
   .gemStage svg.ring{position:absolute;inset:0;transform:rotate(-90deg)}
-  .gemStage svg.ring circle{fill:none;stroke:#8f8fa3;stroke-width:1;stroke-dasharray:565.5;stroke-dashoffset:565.5;animation:draw 3.6s ease forwards .4s}
-  @keyframes draw{to{stroke-dashoffset:0}}
+  .gemStage svg.ring circle{fill:none;stroke:#8f8fa3;stroke-width:1;stroke-dasharray:565.5;stroke-dashoffset:565.5;animation:draw 3.2s linear forwards .4s}
+  @keyframes draw{0%{stroke-dashoffset:565.5}50%{stroke-dashoffset:34}100%{stroke-dashoffset:0}}
   .gemCenter{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
   .gemCenter img{width:150px;filter:drop-shadow(0 0 18px rgba(240,180,90,.5));animation:gemPulse 3.2s ease-in-out infinite}
   @keyframes gemPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
-  #connect{margin-top:34px;color:#8a8a99;font-family:Georgia,serif;letter-spacing:.55em;text-indent:.55em;font-size:15px;opacity:0;transition:opacity 1.4s ease;cursor:default;user-select:none}
-  #connect.show{opacity:1;cursor:pointer}
+  #connect{margin-top:34px;color:#8a8a99;font-family:Georgia,serif;letter-spacing:.55em;text-indent:.55em;font-size:19px;opacity:0;transition:opacity 1.4s ease;cursor:default;user-select:none}
+  #connect.show{opacity:1;cursor:pointer;animation:connectPulse 2.6s ease-in-out infinite}
+  @keyframes connectPulse{0%,100%{opacity:.45}50%{opacity:1}}
   #soundNote{margin-top:16px;color:#8a8a99;font-size:11px;letter-spacing:.34em;text-indent:.34em;opacity:0;transition:opacity 1.4s ease .3s;user-select:none}
   #connect.show ~ #soundNote{opacity:.9}
+  #aiNote{margin-top:20px;font-size:11px;letter-spacing:.3em;text-indent:.3em;color:#8a8a99;opacity:.45;transition:opacity 1.2s ease}
+  #connect.show ~ #aiNote{opacity:0}
   #connect.show:hover{color:#c9c9d6}
   #introLogo{position:absolute;top:0;left:0;right:0;text-align:center;padding:0 10px;transform:translateY(-110%);transition:transform 1.6s cubic-bezier(.22,.9,.3,1)}
   #introLogo.drop{transform:translateY(16vh)}
@@ -309,6 +312,7 @@
     </div>
     <div id="connect">connect</div>
     <div id="soundNote">音が出ます</div>
+    <div id="aiNote">AIイラストを利用しています</div>
   </div>
 </div>
 
@@ -683,7 +687,7 @@
   var introCore = document.getElementById('introCore');
   var introLogo = document.getElementById('introLogo');
   var main = document.getElementById('main');
-  setTimeout(function(){ connect.classList.add('show'); }, 4300);
+  setTimeout(function(){ connect.classList.add('show'); }, 3800);
   connect.addEventListener('click', function(){
     if(!connect.classList.contains('show')) return;
     startBgm();
